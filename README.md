@@ -76,6 +76,8 @@ python3 install.py claude
 
 ## 합성 사례로 판정 확인하기
 
+[15개 인수 조건별 검증 보고서](docs/verification.md) · [실행 기록](evidence/tests.txt)
+
 저장소 루트에서 `python3 -B -m unittest test_loop4me_scenarios -v`로 아래 여섯 사례를 재현합니다.
 전체 검사는 `python3 -B -m unittest discover`로 실행합니다.
 

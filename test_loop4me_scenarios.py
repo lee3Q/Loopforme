@@ -1,5 +1,5 @@
-from practice_fixture import agreement, confirm_design
 """합성 참가자와 고정 출력으로 분기, 로컬 저장 및 판정을 재현한다."""
+from practice_fixture import agreement, confirm_design
 
 import unittest
 from pathlib import Path

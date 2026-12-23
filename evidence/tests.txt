@@ -1,0 +1,172 @@
+$ python3 -B -m unittest discover -v
+test_no_judge_bypass_or_substitution (test_boundaries.Boundaries.test_no_judge_bypass_or_substitution) ... ok
+test_partial_copy_and_short_input (test_boundaries.Boundaries.test_partial_copy_and_short_input) ... ok
+test_record_requires_design_and_structure (test_boundaries.Boundaries.test_record_requires_design_and_structure) ... ok
+test_invalid (test_checks.GeneratedChecks.test_invalid) ... ok
+test_standalone (test_checks.GeneratedChecks.test_standalone) ... ok
+test_project_local_install_preserves_existing (test_install.InstallTest.test_project_local_install_preserves_existing) ... ok
+test_tie_keeps_original (test_live_mail.CapturedMail.test_tie_keeps_original) ... ok
+test_absolute_one_side_without_comparison (test_loop4me_criteria.CriteriaTest.test_absolute_one_side_without_comparison) ... ok
+test_each_rubric_requires_all_details (test_loop4me_criteria.CriteriaTest.test_each_rubric_requires_all_details) ... ok
+test_every_improvement_required (test_loop4me_criteria.CriteriaTest.test_every_improvement_required) ... ok
+test_guide_and_cli (test_loop4me_criteria.CriteriaTest.test_guide_and_cli) ... ok
+test_independence_required_on_both_sides (test_loop4me_criteria.CriteriaTest.test_independence_required_on_both_sides) ... ok
+test_only_verified_mandatory_failure_overrides_missing (test_loop4me_criteria.CriteriaTest.test_only_verified_mandatory_failure_overrides_missing) ... ok
+test_private_packet_only_requested_material_and_rules (test_loop4me_criteria.CriteriaTest.test_private_packet_only_requested_material_and_rules) ... ok
+test_required_agreement (test_loop4me_criteria.CriteriaTest.test_required_agreement) ... ok
+test_ties_regression_and_mandatory_conditions (test_loop4me_criteria.CriteriaTest.test_ties_regression_and_mandatory_conditions) ... ok
+test_cli_review_edit_delete_confirm_resume (test_loop4me_design.DesignTest.test_cli_review_edit_delete_confirm_resume) ... ok
+test_no_feedback_and_empty_review (test_loop4me_design.DesignTest.test_no_feedback_and_empty_review) ... ok
+test_questions_skip_answers_and_require_both (test_loop4me_design.DesignTest.test_questions_skip_answers_and_require_both) ... ok
+test_reject_untraceable_rules (test_loop4me_design.DesignTest.test_reject_untraceable_rules) ... ok
+test_cost (test_loop4me_edit.EditTest.test_cost) ... ok
+test_each_target_and_action (test_loop4me_edit.EditTest.test_each_target_and_action) ... ok
+test_interventions (test_loop4me_edit.EditTest.test_interventions) ... ok
+test_keep_cli_resume_without_fake_steps (test_loop4me_edit.EditTest.test_keep_cli_resume_without_fake_steps) ... ok
+test_keep_evidence (test_loop4me_edit.EditTest.test_keep_evidence) ... ok
+test_quality (test_loop4me_edit.EditTest.test_quality) ... ok
+test_reject_unsupported_or_multiple_edits (test_loop4me_edit.EditTest.test_reject_unsupported_or_multiple_edits) ... ok
+test_design_change_blocks_old_verdict (test_loop4me_gate.GateTest.test_design_change_blocks_old_verdict) ... ok
+test_evidence_sources_and_selection (test_loop4me_gate.GateTest.test_evidence_sources_and_selection) ... ok
+test_final_missing (test_loop4me_gate.GateTest.test_final_missing) ... ok
+test_order_and_identical_input (test_loop4me_gate.GateTest.test_order_and_identical_input) ... ok
+test_pasted_code_output_is_reported_even_when_results_identical (test_loop4me_gate.GateTest.test_pasted_code_output_is_reported_even_when_results_identical) ... ok
+test_replan_preserves_history_requires_new_scores_and_cases (test_loop4me_gate.GateTest.test_replan_preserves_history_requires_new_scores_and_cases) ... ok
+test_required_violation_blocks_c_even_with_missing_evidence (test_loop4me_gate.GateTest.test_required_violation_blocks_c_even_with_missing_evidence) ... ok
+test_resume_and_provisional (test_loop4me_gate.GateTest.test_resume_and_provisional) ... ok
+test_revision_after_opening_and_after_scoring (test_loop4me_gate.GateTest.test_revision_after_opening_and_after_scoring) ... ok
+test_skip_unseen_c (test_loop4me_gate.GateTest.test_skip_unseen_c) ... ok
+test_tie (test_loop4me_gate.GateTest.test_tie) ... ok
+test_hold_preview_and_validation (test_loop4me_handoff.HandoffTest.test_hold_preview_and_validation) ... ok
+test_no_change (test_loop4me_handoff.HandoffTest.test_no_change) ... ok
+test_no_implied_retention_or_reuse (test_loop4me_handoff.HandoffTest.test_no_implied_retention_or_reuse) ... ok
+test_provisional (test_loop4me_handoff.HandoffTest.test_provisional) ... ok
+test_reject_b (test_loop4me_handoff.HandoffTest.test_reject_b) ... ok
+test_reject_c (test_loop4me_handoff.HandoffTest.test_reject_c) ... ok
+test_resume_only_identical_private_copy (test_loop4me_handoff.HandoffTest.test_resume_only_identical_private_copy) ... ok
+test_retention_combinations (test_loop4me_handoff.HandoffTest.test_retention_combinations) ... ok
+test_tie (test_loop4me_handoff.HandoffTest.test_tie) ... ok
+test_first_question (test_loop4me_intake.IntakeTest.test_first_question) ... ok
+test_live_paths (test_loop4me_intake.IntakeTest.test_live_paths) ... ok
+test_partial_excerpt (test_loop4me_intake.IntakeTest.test_partial_excerpt) ... ok
+test_selected_quotes_and_confirmation (test_loop4me_intake.IntakeTest.test_selected_quotes_and_confirmation) ... ok
+test_controls (test_loop4me_lecture_demo.LectureDemoTest.test_controls) ... ok
+test_evidence_and_authorship (test_loop4me_lecture_demo.LectureDemoTest.test_evidence_and_authorship) ... ok
+test_only_protection_fails_after_correction (test_loop4me_lecture_demo.LectureDemoTest.test_only_protection_fails_after_correction) ... ok
+test_cli_review_confirm_outputs_and_invalidation (test_loop4me_loop.LoopTest.test_cli_review_confirm_outputs_and_invalidation) ... ok
+test_every_field_required_resume_and_skip (test_loop4me_loop.LoopTest.test_every_field_required_resume_and_skip) ... ok
+test_preserve_records_on_invalid_transition_or_damage (test_loop4me_progress.ProgressTest.test_preserve_records_on_invalid_transition_or_damage) ... ok
+test_schedule_and_resume_after_every_stage (test_loop4me_progress.ProgressTest.test_schedule_and_resume_after_every_stage) ... ok
+test_cli_private_separate_runs (test_loop4me_record.RecordTest.test_cli_private_separate_runs) ... ok
+test_human_work_is_never_inferred_as_ai (test_loop4me_record.RecordTest.test_human_work_is_never_inferred_as_ai) ... ok
+test_no_record_for_plans_or_malformed_evidence (test_loop4me_record.RecordTest.test_no_record_for_plans_or_malformed_evidence) ... ok
+test_reject_shared_or_redirected_directory (test_loop4me_record.RecordTest.test_reject_shared_or_redirected_directory) ... ok
+test_unobserved_is_unknown (test_loop4me_record.RecordTest.test_unobserved_is_unknown) ... ok
+test_adopt_after_separate_case (test_loop4me_scenarios.ScenarioTest.test_adopt_after_separate_case) ... ok
+test_fewer_omissions_but_invented_promise (test_loop4me_scenarios.ScenarioTest.test_fewer_omissions_but_invented_promise) ... ok
+test_history_lecture (test_loop4me_scenarios.ScenarioTest.test_history_lecture) ... ok
+test_missing_final_case (test_loop4me_scenarios.ScenarioTest.test_missing_final_case) ... ok
+test_no_history_pdf (test_loop4me_scenarios.ScenarioTest.test_no_history_pdf) ... ok
+test_satisfied_code_review (test_loop4me_scenarios.ScenarioTest.test_satisfied_code_review) ... ok
+
+----------------------------------------------------------------------
+Ran 69 tests in 1.663s
+
+OK
+
+$ python3 -B -m unittest test_loop4me_scenarios -v
+test_adopt_after_separate_case (test_loop4me_scenarios.ScenarioTest.test_adopt_after_separate_case) ... ok
+test_fewer_omissions_but_invented_promise (test_loop4me_scenarios.ScenarioTest.test_fewer_omissions_but_invented_promise) ... ok
+test_history_lecture (test_loop4me_scenarios.ScenarioTest.test_history_lecture) ... ok
+test_missing_final_case (test_loop4me_scenarios.ScenarioTest.test_missing_final_case) ... ok
+test_no_history_pdf (test_loop4me_scenarios.ScenarioTest.test_no_history_pdf) ... ok
+test_satisfied_code_review (test_loop4me_scenarios.ScenarioTest.test_satisfied_code_review) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.050s
+
+OK
+
+$ uv run --with pypdf python -B examples/survey/verify_research.py -v
+test_held_out_report (__main__.SurveyTest.test_held_out_report) ... ok
+test_missing_file_is_not_evidence (__main__.SurveyTest.test_missing_file_is_not_evidence) ... ok
+test_same_pdf_different_page_scope (__main__.SurveyTest.test_same_pdf_different_page_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.006s
+
+OK
+
+$ uv run --with pypdf python -B examples/survey/replay.py
+A before 읽은 쪽 [1] 응답률 None
+B before 읽은 쪽 [1] 응답률 None
+B after 읽은 쪽 [1, 2] 응답률 75.0
+B 완료 보류 B 통과, C 미실행
+C after 읽은 쪽 [1, 2] 응답률 62.5
+C 완료 잠정 채택 별도 사례 한 번 통과
+
+$ python3 -B skills/loop4me/lecture_demo.py
+{
+  "구분": "합성 자료 모의 실행",
+  "연습 A": "강의 도입부 초안 중 “입력과 최종 출력만으로 작성 과정을 입증할 수 있습니다.”",
+  "관측": "입력과 최종 출력만 있음. 중간 초안과 도구 반환 기록은 미확인.",
+  "저자 피드백": "두 자료로 어떻게 썼는지까지 증명했다고 하면 안 돼요.",
+  "코치 별도 제안": "도입부의 개인 경험도 짧게 줄여 볼까요?",
+  "저자 결정": "축약은 거절합니다. 둘째 문단은 그대로 두세요.",
+  "보호 문단": "저는 초안을 세 번 접었습니다. 네 번째에야 제 목소리가 들렸어요.",
+  "지시문 추가": "첫 문단에서 시작과 끝으로 알 수 있는 범위와 과정 확인에 필요한 기록을 구분하세요.",
+  "동일 입력 B": "시작과 끝에서 알 수 있는 범위를 설명하세요.\n\n저는 초안을 세 번 접었습니다. 네 번째에야 제 목소리가 들렸어요.",
+  "기존": "입력과 최종 출력만으로 작성 과정을 입증할 수 있습니다.\n\n저는 초안을 세 번 접었습니다. 네 번째에야 제 목소리가 들렸어요.",
+  "후보": "입력과 최종 출력은 시작과 끝을 보여 줍니다. 작성 과정은 중간 기록이 있어야 확인할 수 있습니다.\n\n여러 차례 수정한 뒤에야 자연스러워졌습니다.",
+  "검사": {
+    "개념 교정": {
+      "method": "코드",
+      "evaluator": "lecture_demo.py",
+      "source": "비교 B 본문",
+      "check": "첫 문단이 합의한 정정문과 일치",
+      "before": {
+        "passed": false,
+        "검사출력": "첫 문단이 합의한 정정문과 일치 → False"
+      },
+      "after": {
+        "passed": true,
+        "검사출력": "첫 문단이 합의한 정정문과 일치 → True"
+      }
+    },
+    "과정 입증 단정 금지": {
+      "method": "코드",
+      "evaluator": "lecture_demo.py",
+      "source": "비교 B 본문",
+      "check": "오류 문장이 본문 어디에도 없음",
+      "before": {
+        "passed": false,
+        "검사출력": "오류 문장이 본문 어디에도 없음 → False"
+      },
+      "after": {
+        "passed": true,
+        "검사출력": "오류 문장이 본문 어디에도 없음 → True"
+      }
+    },
+    "보호 문단": {
+      "method": "코드",
+      "evaluator": "lecture_demo.py",
+      "source": "비교 B 본문",
+      "check": "둘째 문단 원문 일치",
+      "before": {
+        "passed": true,
+        "검사출력": "둘째 문단 원문 일치 → True"
+      },
+      "after": {
+        "passed": false,
+        "검사출력": "둘째 문단 원문 일치 → False"
+      }
+    }
+  },
+  "판정": {
+    "decision": "기각",
+    "reason": "필수 조건 위반",
+    "items": [
+      "보호 문단"
+    ]
+  }
+}
