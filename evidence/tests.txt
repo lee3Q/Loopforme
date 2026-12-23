@@ -26,17 +26,19 @@ test_keep_cli_resume_without_fake_steps (test_loop4me_edit.EditTest.test_keep_cl
 test_keep_evidence (test_loop4me_edit.EditTest.test_keep_evidence) ... ok
 test_quality (test_loop4me_edit.EditTest.test_quality) ... ok
 test_reject_unsupported_or_multiple_edits (test_loop4me_edit.EditTest.test_reject_unsupported_or_multiple_edits) ... ok
+test_automatic_comparison_and_final (test_loop4me_gate.AutomaticCheckTest.test_automatic_comparison_and_final) ... ok
+test_saved_text_overrides_pasted_claims (test_loop4me_gate.AutomaticCheckTest.test_saved_text_overrides_pasted_claims) ... ok
 test_design_change_blocks_old_verdict (test_loop4me_gate.GateTest.test_design_change_blocks_old_verdict) ... ok
 test_evidence_sources_and_selection (test_loop4me_gate.GateTest.test_evidence_sources_and_selection) ... ok
 test_final_missing (test_loop4me_gate.GateTest.test_final_missing) ... ok
 test_order_and_identical_input (test_loop4me_gate.GateTest.test_order_and_identical_input) ... ok
-test_pasted_code_output_is_reported_even_when_results_identical (test_loop4me_gate.GateTest.test_pasted_code_output_is_reported_even_when_results_identical) ... ok
 test_replan_preserves_history_requires_new_scores_and_cases (test_loop4me_gate.GateTest.test_replan_preserves_history_requires_new_scores_and_cases) ... ok
 test_required_violation_blocks_c_even_with_missing_evidence (test_loop4me_gate.GateTest.test_required_violation_blocks_c_even_with_missing_evidence) ... ok
 test_resume_and_provisional (test_loop4me_gate.GateTest.test_resume_and_provisional) ... ok
 test_revision_after_opening_and_after_scoring (test_loop4me_gate.GateTest.test_revision_after_opening_and_after_scoring) ... ok
 test_skip_unseen_c (test_loop4me_gate.GateTest.test_skip_unseen_c) ... ok
 test_tie (test_loop4me_gate.GateTest.test_tie) ... ok
+test_pasted_code_output_is_reported_even_when_results_identical (test_loop4me_gate.ReportedCheckTest.test_pasted_code_output_is_reported_even_when_results_identical) ... ok
 test_hold_preview_and_validation (test_loop4me_handoff.HandoffTest.test_hold_preview_and_validation) ... ok
 test_no_change (test_loop4me_handoff.HandoffTest.test_no_change) ... ok
 test_no_implied_retention_or_reuse (test_loop4me_handoff.HandoffTest.test_no_implied_retention_or_reuse) ... ok
@@ -70,7 +72,7 @@ test_no_history_pdf (test_loop4me_scenarios.ScenarioTest.test_no_history_pdf) ..
 test_satisfied_code_review (test_loop4me_scenarios.ScenarioTest.test_satisfied_code_review) ... ok
 
 ----------------------------------------------------------------------
-Ran 69 tests in 1.742s
+Ran 71 tests in 1.791s
 
 OK
 
@@ -83,7 +85,7 @@ test_no_history_pdf (test_loop4me_scenarios.ScenarioTest.test_no_history_pdf) ..
 test_satisfied_code_review (test_loop4me_scenarios.ScenarioTest.test_satisfied_code_review) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.055s
+Ran 6 tests in 0.053s
 
 OK
 
