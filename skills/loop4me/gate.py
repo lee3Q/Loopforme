@@ -8,14 +8,16 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .criteria import absolute, assess, known, validate, mandatory_failures
+    from .check_text import inspect_text
+    from .criteria import IDENTITY, absolute, assess, known, validate, mandatory_failures
     from .agreement import agreement, matching_plan, ready
     from .design import write_new
     from .edit import apply_change
     from .loop import loop
     from .progress import progress
 else:
-    from criteria import absolute, assess, known, validate, mandatory_failures
+    from check_text import inspect_text
+    from criteria import IDENTITY, absolute, assess, known, validate, mandatory_failures
     from agreement import agreement, matching_plan, ready
     from design import write_new
     from edit import apply_change
@@ -64,9 +66,25 @@ def evaluation(data, runs, state):
     automatic = {"lengths": {side: len(run["result"]) for side, run in runs.items()}}
     if "before" in runs:
         automatic["result_diff"] = difference(runs["before"]["result"], runs["after"]["result"])
+    rules = state["plan"]["rules"]
+    tests = {name: rule["test"] for name, rule in rules.items() if "test" in rule}
+    origin = "자기 보고"
+    if tests:
+        supplied = data["results"]
+        if not isinstance(supplied, dict):
+            raise ValueError("수동 결과는 항목별로, 전부 자동이면 빈 객체를 지정하세요.")
+        automatic["checks"] = {side: inspect_text(run["result"], tests)
+                               for side, run in runs.items()}
+        combined = supplied.copy()
+        for name in tests:
+            row = {k: rules[name][k] for k in IDENTITY}
+            row.update({side: checks[name] for side, checks in automatic["checks"].items()})
+            combined[name] = row
+        origin = "자동 검사" if len(tests) == len(rules) else "자동 검사와 자기 보고"
+        data = dict(data, results=combined, submitted_results=supplied)
     return dict(data, criteria_version=state["criteria_version"],
                 reported_runs=runs, automatic=automatic,
-                results_origin="자기 보고", report=judge(state["plan"], data, data["action"] == "C"))
+                results_origin=origin, report=judge(state["plan"], data, data["action"] == "C"))
 
 
 def restart(state):

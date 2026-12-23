@@ -7,8 +7,10 @@ from pathlib import Path
 
 if __package__:
     from .record import save_private
+    from .build_checks import validate as validate_checks
 else:
     from record import save_private
+    from build_checks import validate as validate_checks
 
 ROLES = ("개선", "금지", "유지")
 METHODS = {"LLM": "인용", "코드": "검사출력", "사람": "관찰"}
@@ -42,6 +44,13 @@ def validate(plan):
         for key in IDENTITY + DETAILS:
             if not known(rule.get(key)):
                 return f"{name} 항목의 {key} 정보가 필요합니다."
+        if "test" in rule:
+            if rule["method"] != "코드" or rule["independent"]:
+                return f"{name} 자동 검사는 별도 평가가 필요 없는 코드 항목에만 지정하세요."
+            try:
+                validate_checks(dict(confirmed=True, version="plan", rules={name: rule["test"]}))
+            except ValueError as error:
+                return str(error)
         if rule["method"] not in METHODS:
             return f"{name} 항목의 평가 방식을 확인하세요."
     if roles != set(ROLES):

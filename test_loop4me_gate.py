@@ -12,7 +12,10 @@ from skills.loop4me.progress import progress
 from skills.loop4me.record import save
 
 
-class GateTest(unittest.TestCase):
+class GateFixture:
+    def configure(self, rules):
+        pass
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -28,8 +31,7 @@ class GateTest(unittest.TestCase):
                                   after=dict(passed=True, 관찰="제목과 기한만"))
         self.lock = dict(action="lock", input="비교", plan=dict(
             confirmed=True, rules=rules, tie="기존 유지", missing="보류"))
-        if self._testMethodName == "test_pasted_code_output_is_reported_even_when_results_identical":
-            rules["개선"].update(method="코드", evaluator="검사기")
+        self.configure(rules)
         confirm_design(self.folder, self.lock["plan"])
         a = self.run_case("연습", "기존", "제목")
         progress(self.folder, 2)
@@ -63,6 +65,8 @@ class GateTest(unittest.TestCase):
         return gate(self.folder, dict(action="C", results=self.rows,
                     after=self.run_case(case, f"후보/{n}/C/after", "제목 기한")))
 
+
+class GateTest(GateFixture, unittest.TestCase):
     def test_order_and_identical_input(self):
         for data in (dict(self.lock, input=" 연습 "), dict(self.lock, C="최종"),
                      dict(action="open", input="최종"), self.pair()):
@@ -213,6 +217,12 @@ class GateTest(unittest.TestCase):
         state = gate(self.folder, dict(action="replan", plan=self.lock["plan"]))
         self.assertEqual((state["revision"], state["criteria_version"]), ("v2-2", 2))
 
+
+
+class ReportedCheckTest(GateFixture, unittest.TestCase):
+    def configure(self, rules):
+        rules["개선"].update(method="코드", evaluator="검사기")
+
     def test_pasted_code_output_is_reported_even_when_results_identical(self):
         rule = self.lock["plan"]["rules"]["개선"]
         rule.update(method="코드", evaluator="검사기")
@@ -228,3 +238,29 @@ class GateTest(unittest.TestCase):
         self.assertEqual(state["comparison"]["results_origin"], "자기 보고")
         self.assertEqual(state["decision"], "기존 유지")
         self.assertEqual(state["adopted"], state["original"])
+
+
+class AutomaticCheckTest(GateFixture, unittest.TestCase):
+    def configure(self, rules):
+        for name, op, value in (("개선", "contains", "기한"), ("유지", "contains", "제목"),
+                                ("금지", "excludes", "주소")):
+            rules[name].update(method="코드", evaluator="검사기", test=dict(op=op, value=value))
+
+    def test_saved_text_overrides_pasted_claims(self):
+        gate(self.folder, self.lock)
+        pair = self.pair()
+        pair["after"] = self.run_case("비교", "후보/1/B/after", "제목 기한 주소")
+        result = gate(self.folder, pair)
+        self.assertEqual(result["decision"], "기각")
+        comp = result["comparison"]
+        self.assertTrue(comp["submitted_results"]["금지"]["after"]["passed"])
+        self.assertFalse(comp["automatic"]["checks"]["after"]["금지"]["passed"])
+        self.assertEqual(comp["results_origin"], "자동 검사")
+
+    def test_automatic_comparison_and_final(self):
+        self.rows = {}
+        self.open_case()
+        final = self.final()
+        self.assertEqual(final["decision"], "잠정 채택")
+        self.assertEqual(final["final"]["automatic"]["checks"]["after"]["개선"]["검사출력"],
+                         "contains count=1")

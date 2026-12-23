@@ -14,7 +14,7 @@ def validate(spec):
     if not isinstance(version, str) or not version.strip() or not isinstance(rules, dict) or not rules:
         raise ValueError("기준 버전과 검사할 항목을 지정하세요.")
     for name, rule in rules.items():
-        if not name.strip() or not isinstance(rule, dict) or set(rule) != {"op", "value"}:
+        if not isinstance(name, str) or not name.strip() or not isinstance(rule, dict) or set(rule) != {"op", "value"}:
             raise ValueError("검사 이름과 op, value를 확인하세요.")
         op, value = rule["op"], rule["value"]
         if op in ("contains", "excludes", "paragraph"):
@@ -28,32 +28,12 @@ def validate(spec):
     return {"version": version, "rules": rules}
 
 
-# 생성본에는 판정에 필요한 규칙만 넣고 참가자 입력을 코드로 해석하지 않는다.
+# 독립 실행 파일과 Gate가 같은 구현을 쓴다. 참가자가 제공한 코드는 읽거나 실행하지 않는다.
 RUNNER = r'''
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
-
-
-def inspect_text(text):
-    results = {}
-    for name, rule in SPEC["rules"].items():
-        op, value = rule["op"], rule["value"]
-        if op == "max_chars":
-            count = len(text)
-            passed = count <= value
-        elif op == "paragraph":
-            count = re.split(r"\n[ \t]*\n+", text.rstrip("\n")).count(value)
-            passed = count == 1
-        else:
-            count = text.count(value)
-            passed = count > 0 if op == "contains" else count == 0
-        results[name] = {"passed": passed, "검사출력": f"{op} count={count}"}
-    return results
-
-
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("사용법: python3 검사파일.py 결과.txt")
@@ -66,7 +46,7 @@ if __name__ == "__main__":
         print(json.dumps({"status": "보류", "error": type(error).__name__}, ensure_ascii=False))
         sys.exit(2)
     print(json.dumps({"version": SPEC["version"], "sha256": hashlib.sha256(raw).hexdigest(),
-                      "results": inspect_text(text)}, ensure_ascii=False))
+                      "results": inspect_text(text, SPEC["rules"])}, ensure_ascii=False))
 '''
 
 
@@ -79,6 +59,7 @@ def build(folder, spec):
     with NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory) as stream:
         stream.write("# 기준에 원문이 포함될 수 있습니다. 비공개로 보관하세요.\n")
         stream.write(f"SPEC = {rules!r}\n")
+        stream.write(Path(__file__).with_name("check_text.py").read_text(encoding="utf-8"))
         stream.write(RUNNER)
         stream.flush()
         target = directory / (Path(stream.name).name + "-checks.py")

@@ -289,7 +289,14 @@ before(기존), after(수정)를 기록한 객체다. 각 결과에 passed를 tr
 {"confirmed":true,"version":"v1","rules":{"보호 문단":{"op":"paragraph","value":"이 문단은 유지합니다."}}}
 ```
 
-실제 판정표의 코드 기준 이름과 버전으로 생성한다. contains는 문자 그대로 포함, excludes는
+실제 판정표의 코드 기준 이름과 버전으로 생성한다. 자동 대조를 원하면 참가자가 확정하기 전에
+판정표의 해당 코드 항목에 같은 검사 명세를 넣는다. 예를 들어 test 값으로
+`{"op":"paragraph","value":"이 문단은 유지합니다."}`를 둔다. method는 코드,
+independent는 false다. 이 경우 gate.py가 저장된 결과 본문에서 직접 다시 계산한다.
+results에는 나머지 수동 항목만 보내고, 전부 자동이면 빈 객체를 보낸다. 붙여 넣은 값은
+자동 검사 결과를 바꿀 수 없다. automatic.checks는 저장된 본문을 검사한 증거다.
+본문이 만들어진 과정을 자동으로 관찰했다는 뜻은 아니다.
+ contains는 문자 그대로 포함, excludes는
 불포함, paragraph는 빈 줄로 구분된 동일 문단이 정확히 하나인지, max_chars는 줄바꿈 포함
 최대 글자 수를 검사한다. 문단 위치까지 중요하면 위치 검사도 따로 만든다. 생성된 파일에는
 비공개 문구가 포함될 수 있다. 각 결과를 별도 UTF-8 파일로 저장한 뒤
@@ -418,8 +425,8 @@ quote를 그대로 인용한다. 그 관측을 설명하는 가설과 연결해 
   after는 각각 original과 candidate를 쓴 B, final.reported_runs.after는 C다.
   각 파일명과 함께 실제 input, version, result, 사용자 수정과 누락을 대조한다.
   change로 바꾼 절차와 automatic.result_diff의 결과 차이(빈 배열이면 동일)를 구별한다.
-  automatic의 글자 수와 줄 차이만 코드가 저장된 문자열에서 직접 계산한 증거다.
-  실행 진술과 results는 자기 보고다. method가 코드여도 붙여 넣은 검사출력은
+  automatic의 글자 수와 줄 차이, 선택한 checks는 저장된 문자열에서 직접 계산한 증거다.
+  실행 진술과 자동 검사 외의 results는 자기 보고다. method가 코드여도 붙여 넣은 검사출력은
   자기 보고로 표시한다. 실행 자체나 별도 세션의 독립성을 프로그램이 입증하지 않는다.
 - 각 실행의 results에서 해당 방향의 근거와 통과 여부를 기준별로 짚고 report와
   최종 decision, reason, selected, adopted를 함께 보여 준다. 잠정 채택은 후보,
