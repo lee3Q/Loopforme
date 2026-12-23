@@ -4,7 +4,7 @@
   "highest_stage": 2,
   "acceptance_state": "approved",
   "final_approved": true,
-  "commit": "5b7bef9dd5aa6dd4b2f4b73600771e3c18f4b01f",
+  "commit": "8b8d52aa2da121878fa71d3beb5ea221fd0e061b",
   "test": {
     "executed_command": [
       "python3",
@@ -15,7 +15,7 @@
       "-v"
     ],
     "return_code": 0,
-    "stderr_tail": "issions_but_invented_promise) ... ok\ntest_history_lecture (test_loop4me_scenarios.ScenarioTest.test_history_lecture) ... ok\ntest_missing_final_case (test_loop4me_scenarios.ScenarioTest.test_missing_final_case) ... ok\ntest_no_history_pdf (test_loop4me_scenarios.ScenarioTest.test_no_history_pdf) ... ok\ntest_satisfied_code_review (test_loop4me_scenarios.ScenarioTest.test_satisfied_code_review) ... ok\n\n----------------------------------------------------------------------\nRan 69 tests in 2.031s\n\nOK\n"
+    "stderr_tail": "issions_but_invented_promise) ... ok\ntest_history_lecture (test_loop4me_scenarios.ScenarioTest.test_history_lecture) ... ok\ntest_missing_final_case (test_loop4me_scenarios.ScenarioTest.test_missing_final_case) ... ok\ntest_no_history_pdf (test_loop4me_scenarios.ScenarioTest.test_no_history_pdf) ... ok\ntest_satisfied_code_review (test_loop4me_scenarios.ScenarioTest.test_satisfied_code_review) ... ok\n\n----------------------------------------------------------------------\nRan 69 tests in 2.259s\n\nOK\n"
   },
   "skipped": [
     "lint",

@@ -1,6 +1,6 @@
 # Loop4me 검증 보고서
 
-**판정** 2026-12-24 KST, macOS arm64. 통합 커밋 `5b7bef9`에서 Ouroboros 0.65.7 재평가가 **15/15 승인**을 반환했다. Python 3.12.16 단위·통합 검사 69개가 통과했다. 이 중 합성 시나리오 6개를 별도로 재실행했다. 별도 PDF 추출 검사 3개와 실제 PDF 비교도 통과했다. 수강생이 실제 강의 시간 안에 끝낼 수 있는지는 현장에서 확인해야 한다.
+**판정** 2026-12-24 KST, macOS arm64. 통합 커밋 `8b8d52a`에서 Ouroboros 0.65.7 재평가가 **15/15 승인**을 반환했다. Python 3.12.16 단위·통합 검사 69개가 통과했다. 이 중 합성 시나리오 6개를 별도로 재실행했다. 별도 PDF 추출 검사 3개와 실제 PDF 비교도 통과했다. 수강생이 실제 강의 시간 안에 끝낼 수 있는지는 현장에서 확인해야 한다.
 
 [평가 결과 발췌](../evidence/evaluation.json) · [실행 로그](../evidence/tests.txt) · [Codex 현장 모의](../evidence/codex.json) · [메일 원문과 독립 판정](../evidence/mail.json) · [Ouroboros 재현 기록](../evidence/ouroboros.md)
 

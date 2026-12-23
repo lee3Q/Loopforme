@@ -70,7 +70,7 @@ test_no_history_pdf (test_loop4me_scenarios.ScenarioTest.test_no_history_pdf) ..
 test_satisfied_code_review (test_loop4me_scenarios.ScenarioTest.test_satisfied_code_review) ... ok
 
 ----------------------------------------------------------------------
-Ran 69 tests in 1.663s
+Ran 69 tests in 1.742s
 
 OK
 
@@ -83,7 +83,7 @@ test_no_history_pdf (test_loop4me_scenarios.ScenarioTest.test_no_history_pdf) ..
 test_satisfied_code_review (test_loop4me_scenarios.ScenarioTest.test_satisfied_code_review) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.050s
+Ran 6 tests in 0.055s
 
 OK
 
