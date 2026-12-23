@@ -38,6 +38,8 @@ class IntakeTest(unittest.TestCase):
     def test_live_paths(self):
         for history in ("none", "unknown", "skip"):
             with self.subTest(history=history):
+                for missing in ("미정", "모름", "미확인", "없음", "unknown"):
+                    self.assertEqual(intake(history, task=missing)["step"], "task")
                 prompt = intake(history, task=" ")
                 self.assertEqual(prompt["step"], "task")
                 self.assertIn("최근 두 번 설명한 일이나 직접 고친 결과", prompt["message"])

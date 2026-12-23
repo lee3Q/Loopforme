@@ -25,9 +25,9 @@ def intake(history=None, task="", excerpt="", request="", result="", edit="", co
     elif history not in ("none", "unknown", "skip"):
         raise ValueError("history 값을 확인하세요.")
 
-    if not task.strip():
+    if task.strip() in ("", "미확인", "미정", "없음", "모름", "unknown"):
         return {"step": "task", "message": "최근 두 번 설명한 일이나 직접 고친 결과 중 무엇을 다시 해볼까요?"}
-    return {"step": "prepare", "message": f"‘{task.strip()}’ 업무로 지금 실습을 시작할게요."}
+    return {"step": "prepare", "message": f"‘{task.strip()}’ 업무의 평가 기준과 실행 설계를 먼저 정할게요."}
 
 
 if __name__ == "__main__":

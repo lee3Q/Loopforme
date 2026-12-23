@@ -40,8 +40,10 @@ class ProgressTest(unittest.TestCase):
             elapsed += minutes
             self.assertEqual((state["stage"], state["minutes"]), (name, minutes))
             self.assertIn(action, state["next_action"])
+            if n == 2:
+                plan = confirm_design(self.folder)
             if n == 3:
-                agreement(self.folder, confirm_design(self.folder))
+                agreement(self.folder, plan)
             state = self.cli("--finish", str(n))
             self.assertEqual((state["completed"], state["last_stage"]), (n, name))
             path = self.folder / f"loop4me-step-{n}.json"
@@ -57,6 +59,10 @@ class ProgressTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 progress(self.folder, number)
             self.assertEqual(progress(self.folder), first)
+        with self.assertRaises(ValueError):
+            progress(self.folder, 2)
+        self.assertEqual(progress(self.folder), first)
+        confirm_design(self.folder)
         progress(self.folder, 2)
         path = self.folder / "loop4me-step-1.json"
         path.unlink()

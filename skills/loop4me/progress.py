@@ -63,6 +63,12 @@ def progress(folder, finish=None):
     if finish != current["completed"] + 1 or finish > len(STAGES):
         raise ValueError("현재 진행 중인 단계만 저장할 수 있습니다.")
 
+    if finish == 2:
+        if __package__:
+            from .agreement import ready
+        else:
+            from agreement import ready
+        ready(folder)
     if finish == 3:
         if __package__:
             from .agreement import agreement
