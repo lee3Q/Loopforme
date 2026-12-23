@@ -22,7 +22,7 @@ TARGETS = ("지시문", "양식", "자료 제공 방식", "도구", "스킬")
 
 def apply_change(original, change):
     """항목 하나를 추가·제거하거나 그 항목에서 연속된 일부만 덜어낸다."""
-    if not isinstance(original, dict) or original.keys() - set(TARGETS):
+    if not isinstance(original, dict) or not original or not any(original.values()) or original.keys() - set(TARGETS):
         raise ValueError("기존 절차의 분류를 확인하세요.")
     for items in original.values():
         if not isinstance(items, list) or not all(known(item) for item in items):
@@ -56,13 +56,14 @@ def edit(folder, data):
     mode = data.get("mode")
     fields = {"mode", "confirmed", "record", "quote"}
     if mode == "기존 유지":
-        if "original" in data:
-            fields.add("original")
-            original = data["original"]
-            if (not isinstance(original, dict) or not original or original.keys() - set(TARGETS)
-                    or not all(isinstance(items, list) and items and all(map(known, items))
-                               for items in original.values())):
-                raise ValueError("유지할 기존 절차를 확인하세요.")
+        if "original" not in data:
+            raise ValueError("다음 실행을 위해 기존 절차가 필요합니다.")
+        fields.add("original")
+        original = data["original"]
+        if (not isinstance(original, dict) or not original or original.keys() - set(TARGETS)
+                or not all(isinstance(items, list) and items and all(map(known, items))
+                           for items in original.values())):
+            raise ValueError("유지할 기존 절차를 확인하세요.")
         if stage not in (2, 3) or data.keys() != fields:
             raise ValueError("기존 실행 후 수정 없이 종료할 때만 선택하세요.")
     elif mode in ("품질 개선", "유지 비용", "개입 횟수"):
@@ -90,6 +91,14 @@ def edit(folder, data):
         known(value) and quote in value for value in observations
     ):
         raise ValueError("이번 실행의 결과, 사용자 수정 또는 도구 관측에서 근거를 인용하세요.")
+    if __package__:
+        from .agreement import agreement, ready
+    else:
+        from agreement import agreement, ready
+    if trace.get("revision") != ready(folder):
+        raise ValueError("최신 설계로 연습 A를 다시 실행하세요.")
+    if mode != "기존 유지":
+        agreement(folder)
     decision = dict(data)
     if mode == "기존 유지" and "original" in data:
         decision.update(adopted=data["original"], reported_practice=trace,

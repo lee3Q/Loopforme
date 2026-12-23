@@ -1,3 +1,4 @@
+from practice_fixture import agreement, confirm_design
 import json
 import subprocess
 import sys
@@ -16,11 +17,13 @@ class EditTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name)
         progress(self.folder, 1)
+        plan = confirm_design(self.folder)
         self.record = save(self.folder, {"executed": True, "result": "기한 표시",
                                          "user_edit": "제목 수정 3회"})
         progress(self.folder, 2)
+        agreement(self.folder, plan)
         self.base = dict(record=self.record.name, quote="기한 표시", confirmed=True,
-                         mode="기존 유지")
+                         mode="기존 유지", original={"양식": ["제목"]})
         self.data = dict(self.base, mode="품질 개선", quote="제목 수정",
                          hypothesis="기한 칸 누락", original={"양식": ["제목"]},
                          change=dict(target="양식", action="추가", item="기한"))
@@ -42,7 +45,7 @@ class EditTest(unittest.TestCase):
         script = Path(__file__).parent / "skills/loop4me/edit.py"
         output = subprocess.check_output([sys.executable, "-B", script, self.folder],
                                          input=json.dumps(self.base), text=True)
-        self.assertEqual(json.loads(output), self.base)
+        self.assertEqual(json.loads(output)["adopted"], self.base["original"])
         state = progress(self.folder)
         self.assertEqual((state["completed"], state["stage"]), (2, "실습 종료"))
         with self.assertRaises(ValueError):

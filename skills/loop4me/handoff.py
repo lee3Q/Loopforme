@@ -1,6 +1,7 @@
 """최종 판정으로 공유 한 장과 다음 세션용 비공개 절차를 만든다."""
 
 import argparse
+from difflib import SequenceMatcher
 import json
 import os
 import re
@@ -27,7 +28,13 @@ def summary(value, runs):
     for run in runs:
         for key in ("input", "result", "user_edit"):
             raw = run.get(key)
-            if known(raw) and raw.strip() in value and (len(raw.strip()) >= 4 or raw.strip() == value):
+            if not known(raw):
+                continue
+            # 짧은 원문 전체와 긴 원문 일부의 직접 복사를 차단한다. 최종 검토는 사람의 몫이다.
+            source = " ".join(raw.split()).casefold()
+            target = " ".join(value.split()).casefold()
+            match = SequenceMatcher(None, source, target, autojunk=False).find_longest_match()
+            if source in target or match.size >= 8:
                 raise ValueError("원문을 옮기지 말고 관측을 요약하세요.")
     return value.strip()
 

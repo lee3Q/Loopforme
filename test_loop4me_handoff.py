@@ -1,3 +1,4 @@
+from practice_fixture import agreement, confirm_design
 import itertools
 import json
 import subprocess
@@ -166,6 +167,7 @@ class HandoffTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             self.folder = Path(tmp)
             progress(self.folder, 1)
+            confirm_design(self.folder)
             record = save(self.folder, dict(executed=True, input="연습", version="기존",
                                             result="제목", result_by="AI"))
             progress(self.folder, 2)

@@ -112,7 +112,20 @@ def absolute(plan, results, side, session=None):
     return {"status": "절대 채점", "side": side, "scores": scores}
 
 
+def mandatory_failures(plan, results, session=None):
+    failed = []
+    if not validate(plan) and isinstance(results, dict):
+        for name, rule in plan["rules"].items():
+            item = verified_item(rule, results.get(name), "after", session)
+            if rule["role"] != "개선" and item and not item["passed"]:
+                failed.append(name)
+    return failed
+
+
 def assess(plan, results, session=None):
+    violations = mandatory_failures(plan, results, session)
+    if violations:
+        return {"decision": "기각", "reason": "필수 조건 위반", "items": violations}
     pair = [absolute(plan, results, side, session) for side in ("before", "after")]
     for report in pair:
         if "scores" not in report:

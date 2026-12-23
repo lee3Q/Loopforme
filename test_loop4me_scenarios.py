@@ -1,3 +1,4 @@
+from practice_fixture import agreement, confirm_design
 """합성 참가자와 고정 출력으로 분기, 로컬 저장 및 판정을 재현한다."""
 
 import unittest
@@ -61,23 +62,17 @@ class ScenarioTest(unittest.TestCase):
 
     def test_satisfied_code_review(self):
         progress(self.folder, 1)
+        confirm_design(self.folder)
         review = "빈 목록이면 IndexError가 납니다."
         run = self.record("반복 코드 리뷰: def first(xs): return xs[0]", "기존", review)
         progress(self.folder, 2)
         choice = edit(self.folder, dict(record=run.name, confirmed=True, quote=review,
-                                        mode="기존 유지"))
+                                        mode="기존 유지", original={"지시문": ["빈 입력 확인"]}))
         self.assertEqual((choice["mode"], progress(self.folder)["stage"]), ("기존 유지", "실습 종료"))
         self.assertNotIn("candidate", choice)
 
     def compare_mail(self, promise=False):
         progress(self.folder, 1)
-        run = self.record("견적 확인 | 월요일", "기존", "견적 확인")
-        progress(self.folder, 2)
-        progress(self.folder, 3)
-        edit(self.folder, dict(record=run.name, confirmed=True, mode="품질 개선",
-             quote="견적 확인", hypothesis="기한 칸이 없어 누락", original={"양식": ["요청"]},
-             change=dict(target="양식", action="추가", item="기한")))
-        progress(self.folder, 4)
         rules = {}
         for role, check, bad in [("개선", "기한 포함", "기한 누락"), ("유지", "요청 포함", "빈 요청"),
                                  ("금지", "발송 약속 없음", "오늘 발송하겠습니다.")]:
@@ -86,6 +81,15 @@ class ScenarioTest(unittest.TestCase):
                 evidence="원문과 초안 문자열 대조", tolerance="정확히", reject_example=bad)
         source = "계약서 검토 | 화요일"
         plan = dict(confirmed=True, rules=rules, tie="기존 유지", missing="보류")
+        confirm_design(self.folder, plan)
+        run = self.record("견적 확인 | 월요일", "기존", "견적 확인")
+        progress(self.folder, 2)
+        agreement(self.folder, plan)
+        progress(self.folder, 3)
+        edit(self.folder, dict(record=run.name, confirmed=True, mode="품질 개선",
+             quote="견적 확인", hypothesis="기한 칸이 없어 누락", original={"양식": ["요청"]},
+             change=dict(target="양식", action="추가", item="기한")))
+        progress(self.folder, 4)
         gate(self.folder, dict(action="lock", input=source, plan=plan))
         after = "화요일 계약서 검토" + (" 오늘 발송하겠습니다." if promise else "")
         return self.score("B", source, before="계약서 검토", after=after)

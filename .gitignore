@@ -1,2 +1,9 @@
 
 loop4me-private/
+__pycache__/
+*.py[cod]
+.DS_Store
+.agents/skills/loop4me/
+.claude/skills/loop4me/
+loop4me-step-*.json
+loop4me-share.txt

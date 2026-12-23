@@ -58,18 +58,20 @@ class CriteriaTest(unittest.TestCase):
         self.plan["missing"] = "기존 유지"
         self.assertTrue(validate(self.plan))
 
-    def test_missing_or_wrong_evidence_overrides_failure(self):
+    def test_only_verified_mandatory_failure_overrides_missing(self):
         self.rows["주소"]["after"]["passed"] = False
         for name, row in self.rows.items():
             for field in row:
                 rows = deepcopy(self.rows)
                 del rows[name][field]
-                self.assertEqual(assess(self.plan, rows)["decision"], "보류")
+                self.assertEqual(assess(self.plan, rows)["decision"],
+                                 "보류" if name == "주소" and field != "before" else "기각")
             for side in ("before", "after"):
                 for invalid in ({"passed": True}, {"passed": 1}, {"passed": True, "관찰": "미확인"}):
                     rows = deepcopy(self.rows)
                     rows[name][side] = invalid
-                    self.assertEqual(assess(self.plan, rows)["decision"], "보류")
+                    self.assertEqual(assess(self.plan, rows)["decision"],
+                                     "보류" if name == "주소" and side == "after" else "기각")
         self.rows["주소"]["after"] = {"passed": True, "인용": "주소가 없습니다."}
         self.assertEqual(assess(self.plan, self.rows)["decision"], "보류")
         del self.rows["요청"]

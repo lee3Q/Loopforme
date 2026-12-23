@@ -8,13 +8,15 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .criteria import absolute, assess, known, validate, verified_item
+    from .criteria import absolute, assess, known, validate, mandatory_failures
+    from .agreement import agreement, matching_plan, ready
     from .design import write_new
     from .edit import apply_change
     from .loop import loop
     from .progress import progress
 else:
-    from criteria import absolute, assess, known, validate, verified_item
+    from criteria import absolute, assess, known, validate, mandatory_failures
+    from agreement import agreement, matching_plan, ready
     from design import write_new
     from edit import apply_change
     from loop import loop
@@ -38,15 +40,7 @@ def trace(private, name):
 
 def judge(plan, data, final):
     results, session = data["results"], data.get("session")
-    # 다른 항목이 비어 있어도 확인된 필수 위반은 사라지지 않는다.
-    failed = []
-    for name, rule in plan["rules"].items():
-        if rule["role"] == "개선":
-            continue
-        row = results.get(name) if isinstance(results, dict) else None
-        item = verified_item(rule, row, "after", session)
-        if item and not item["passed"]:
-            failed.append(name)
+    failed = mandatory_failures(plan, results, session)
     if failed:
         return {"decision": "기각", "reason": "필수 조건 위반", "items": failed}
     if not final:
@@ -83,15 +77,6 @@ def restart(state):
                  reason="새 회차 B 재비교와 새 최종 사례 필요")
 
 
-def current_revision(folder, private):
-    if not (private / "design-v1.json").exists():
-        return None
-    structure = loop(folder, {})
-    if not structure["can_execute"]:
-        raise ValueError("최신 기준과 실행 구조를 먼저 확정하세요.")
-    return structure["revision"]
-
-
 def gate(folder, data):
     stage = progress(folder)["completed"]
     private = folder / "loop4me-private"
@@ -107,7 +92,7 @@ def gate(folder, data):
             break
         state = read(path)
         index += 1
-    revision = current_revision(folder, private)
+    revision = ready(folder)
     action = data.get("action")
     changed = "plan" in state and revision != state.get("revision")
     if changed and action != "replan":
@@ -128,6 +113,7 @@ def gate(folder, data):
     elif action == "replan" and "plan" in state and stage <= 6:
         if set(data) != {"action", "plan"} or validate(data["plan"]):
             raise ValueError("참가자가 새로 확정한 전체 기준표가 필요합니다.")
+        matching_plan(folder, data["plan"])
         if not changed and data["plan"] == state["plan"]:
             raise ValueError("변경된 기준이 없습니다.")
         state.update(plan=data["plan"], revision=revision,
@@ -141,8 +127,12 @@ def gate(folder, data):
         problem = validate(data["plan"])
         if problem:
             raise ValueError(problem)
+        if data["plan"] != agreement(folder):
+            raise ValueError("수정 전에 합의한 평가표만 사용할 수 있습니다.")
         edit = read(private / "edit.json")
         practice = trace(private, edit["record"])
+        if practice.get("revision") != revision:
+            raise ValueError("연습 기록이 현재 설계와 다릅니다.")
         a = practice["input"].strip()
         if not known(data["input"]) or data["input"].strip() == a:
             raise ValueError("연습 A와 다른 비교 B를 정하세요.")
@@ -173,7 +163,7 @@ def gate(folder, data):
             run = trace(private, data[side])
             runs[side] = run
             suffix = f"/{state['round']}/{action}/{side}"
-            if (run["input"] != state[key + "_input"] or not known(run.get("result"))
+            if (run.get("revision") != revision or run["input"] != state[key + "_input"] or not known(run.get("result"))
                     or not known(run.get("version")) or not run["version"].endswith(suffix)):
                 raise ValueError("지정 입력, 절차 버전과 실행 결과를 확인하세요.")
         state[key] = evaluation(data, runs, state)

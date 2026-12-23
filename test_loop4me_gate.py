@@ -1,3 +1,4 @@
+from practice_fixture import agreement, confirm_design
 import json
 import subprocess
 import sys
@@ -17,14 +18,6 @@ class GateTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
         progress(self.folder, 1)
-        a = self.run_case("연습", "기존", "제목")
-        progress(self.folder, 2)
-        progress(self.folder, 3)
-        edit(self.folder, dict(record=a, confirmed=True, mode="품질 개선",
-                               quote="제목", hypothesis="기한 칸 누락",
-                               original={"양식": ["제목"]},
-                               change=dict(target="양식", action="추가", item="기한")))
-        progress(self.folder, 4)
         self.rows = {}
         rules = {}
         for role, check in [("개선", "기한 명시"), ("유지", "제목 유지"), ("금지", "주소 없음")]:
@@ -35,6 +28,18 @@ class GateTest(unittest.TestCase):
                                   after=dict(passed=True, 관찰="제목과 기한만"))
         self.lock = dict(action="lock", input="비교", plan=dict(
             confirmed=True, rules=rules, tie="기존 유지", missing="보류"))
+        if self._testMethodName == "test_pasted_code_output_is_reported_even_when_results_identical":
+            rules["개선"].update(method="코드", evaluator="검사기")
+        confirm_design(self.folder, self.lock["plan"])
+        a = self.run_case("연습", "기존", "제목")
+        progress(self.folder, 2)
+        agreement(self.folder, self.lock["plan"])
+        progress(self.folder, 3)
+        edit(self.folder, dict(record=a, confirmed=True, mode="품질 개선",
+                               quote="제목", hypothesis="기한 칸 누락",
+                               original={"양식": ["제목"]},
+                               change=dict(target="양식", action="추가", item="기한")))
+        progress(self.folder, 4)
         self.revise = dict(action="revise", confirmed=True,
                            change=dict(target="양식", action="추가", item="마감일"))
 
@@ -197,9 +202,6 @@ class GateTest(unittest.TestCase):
             loop(self.folder, dict(revision=f"v{version}-0", answers={k: k for k in QUESTIONS}))
             loop(self.folder, dict(revision=f"v{version}-1", confirm=True))
 
-        design(self.folder, dict(problem="누락", ideal="표시", rules={
-            "개선": dict(origin="참가자", check="기한")}))
-        confirm(1)
         self.open_case()
         design(self.folder, dict(version=1, field={"rule": "개선"}, value="기한 명시"))
         with self.assertRaises(ValueError):

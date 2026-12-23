@@ -4,6 +4,17 @@
 Codex와 Claude Code의 공통 진입점은 [SKILL.md](skills/loop4me/SKILL.md)입니다.
 Python 3 표준 라이브러리만 사용하며 Ouroboros 설치나 사전 수강은 필요 없습니다.
 
+**[참가자 빠른 시작](docs/quickstart.md)** · [인쇄용 기록지](docs/Loop4me-workshop.pdf) · [진행자 운영 가이드](docs/facilitator.md) · [전체 실습 예시](docs/scenario.md)
+
+## 처음이라면
+
+1. 강의용 ZIP을 새 폴더에 풀거나 GitHub에서 **Code → Download ZIP**으로 내려받아 압축을 풉니다.
+2. 로그인된 Codex 또는 Claude Code 하나로 이 README가 있는 폴더를 엽니다. 강의용 ZIP은 두 도구의 스킬을 포함하므로 바로 아래 실행 문구를 쓰세요.
+3. GitHub에서 받은 경우에도 대화창에 **“skills/loop4me/SKILL.md를 읽고 새 실습을 시작해 줘.”** 라고 입력하면 설치 없이 시작할 수 있습니다. 짧은 호출 이름을 쓰려면 아래 설치를 한 번 진행하세요.
+4. “다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?”에 답하세요. 없거나 못 찾으면 오늘 할 일부터 고릅니다. 전체 대화 폴더를 넘기지 마세요.
+
+파일 기록과 자동 검사는 Python 3.10 이상을 권장합니다. 코치에게 “python3 --version을 확인해 줘”라고 해도 됩니다. 실행할 수 없으면 설치를 강요하지 않고 대화와 기록지로 진행합니다. 이때 코드 검사와 자동 저장을 했다고 표시하지 않습니다. 파일 권한 검사는 macOS와 Linux 방식입니다.
+
 ## 실습의 다섯 단계
 
 1. **Run** — 아쉬웠던 결과에서 업무 하나를 고르고 목표·평가 기준·실행 구조를 확인한 뒤 기존 방식으로 실행합니다.
@@ -14,8 +25,8 @@ Python 3 표준 라이브러리만 사용하며 Ouroboros 설치나 사전 수�
 
 ## 시작 준비
 
-아래에서 사용할 도구 하나를 골라 이 README가 있는 폴더에서 설치 명령을 실행하세요.
-설치는 이 프로젝트에만 적용됩니다. 대상 폴더가 이미 있으면 복사가 중단되므로 기존 내용을 먼저 확인하세요.
+둘 중 사용할 도구 하나만 고릅니다. 아래 명령은 이 README가 있는 폴더의 터미널에서 실행하거나 코치에게 그대로 실행을 부탁하세요.
+설치는 이 프로젝트에만 적용됩니다. 이미 같은 파일이 있으면 재사용하고, 다른 파일은 덮어쓰지 않습니다.
 기록을 남기려면 실습마다 새 비공개 로컬 폴더와 저장해도 되는 내용을 알려 주세요.
 저장 없이 대화로 진행하면 파일로 자동 재개할 수 없습니다.
 마지막에는 이번에 해결한 내용과 다음 업무에서 시험할 후보를 나눠 받습니다.
@@ -28,8 +39,7 @@ Python 3 표준 라이브러리만 사용하며 Ouroboros 설치나 사전 수�
 **설치** 후 같은 폴더에서 Codex를 새로 여세요.
 
 ```sh
-mkdir -p .agents/skills && mkdir .agents/skills/loop4me &&
-  cp skills/loop4me/SKILL.md skills/loop4me/*.py .agents/skills/loop4me/
+python3 install.py codex
 ```
 
 **실행** 시 대화창에 입력하세요.
@@ -45,8 +55,7 @@ mkdir -p .agents/skills && mkdir .agents/skills/loop4me &&
 **설치** 후 같은 폴더에서 Claude Code를 새로 여세요.
 
 ```sh
-mkdir -p .claude/skills && mkdir .claude/skills/loop4me &&
-  cp skills/loop4me/SKILL.md skills/loop4me/*.py .claude/skills/loop4me/
+python3 install.py claude
 ```
 
 **실행** 시 대화창에 입력하세요.
@@ -60,7 +69,7 @@ mkdir -p .claude/skills && mkdir .claude/skills/loop4me &&
 ## 중단할 때와 돌아왔을 때
 
 중단 전 코치에게 저장 성공 여부와 폴더 경로를 확인하세요. 진행 파일에는 완료 위치만 남습니다.
-다른 대화에서 필요한 업무 자료와 합의한 평가표는 직접 지정해 주세요. 코치가 지정한 폴더에서
+저장된 설계와 평가표는 지정한 폴더에서 불러옵니다. 저장하지 않은 자료만 직접 지정해 주세요. 코치가 지정한 폴더에서
 진행 위치를 조회하고 빠진 내용만 하나씩 묻습니다. 저장 기록이 없으면 경로부터 확인하세요.
 스킬 호출이 인식되지 않으면 같은 대화에서 “skills/loop4me/SKILL.md를 읽고 안내에 따라 진행해 줘”라고
 요청하고, 재개할 때는 저장 폴더도 함께 알려 주세요.
@@ -82,4 +91,8 @@ mkdir -p .claude/skills && mkdir .claude/skills/loop4me &&
 macOS arm64, Python 3.12.16에서 Python 분기와 검사, 임시 폴더 저장 및 게이트 재조회를 실행했습니다.
 참가자 답변과 AI 출력은 합성한 모의 자료입니다. PDF는 지정 발췌문만 사용했고 이메일 검사는
 이 예시의 발송 약속 표현만 검사합니다. 표의 판정은 자동 테스트로 대조했습니다.
-Codex와 Claude Code의 실제 스킬 호출 및 대화, PDF 파일 추출, 실제 참가자 실습과 다른 OS에서의 동작은 미검증입니다.
+위 모의 시험과 별도로 Codex 실제 호출, 독립 세션 채점과 [실제 PDF 추출](examples/survey/README.md)을 시험했습니다. Claude Code 대화와 강의 현장, 다른 OS는 미검증입니다.
+
+## 선택 제출
+
+공개 저장소입니다. 실제 업무 자료를 올리지 마세요. [Issue 양식](.github/ISSUE_TEMPLATE/workshop.md)이나 [PR 양식](.github/pull_request_template.md)에 합성 예시만 직접 작성합니다. 공유본 자동 검사는 일부 형식만 거르므로 게시 전 반드시 본인이 확인하세요. 코치는 제출하지 않습니다.

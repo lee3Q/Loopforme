@@ -33,6 +33,8 @@ def checkpoint(completed):
 
 def progress(folder, finish=None):
     """지정한 실습의 연속된 완료 기록을 확인한 뒤 한 단계만 추가한다."""
+    if finish is not None and type(finish) is not int:
+        raise ValueError("완료할 구간 번호는 정수여야 합니다.")
     current = checkpoint(0)
     for number in range(1, len(STAGES) + 1):
         path = folder / f"loop4me-step-{number}.json"
@@ -61,6 +63,12 @@ def progress(folder, finish=None):
     if finish != current["completed"] + 1 or finish > len(STAGES):
         raise ValueError("현재 진행 중인 단계만 저장할 수 있습니다.")
 
+    if finish == 3:
+        if __package__:
+            from .agreement import agreement
+        else:
+            from agreement import agreement
+        agreement(folder)
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     updated = checkpoint(finish)
     # 완전히 쓴 파일만 공개하고 이미 있는 기록은 덮어쓰지 않는다.

@@ -1,3 +1,4 @@
+from practice_fixture import agreement, confirm_design
 import json
 import subprocess
 import sys
@@ -39,6 +40,8 @@ class ProgressTest(unittest.TestCase):
             elapsed += minutes
             self.assertEqual((state["stage"], state["minutes"]), (name, minutes))
             self.assertIn(action, state["next_action"])
+            if n == 3:
+                agreement(self.folder, confirm_design(self.folder))
             state = self.cli("--finish", str(n))
             self.assertEqual((state["completed"], state["last_stage"]), (n, name))
             path = self.folder / f"loop4me-step-{n}.json"

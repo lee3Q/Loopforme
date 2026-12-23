@@ -1,3 +1,4 @@
+from practice_fixture import agreement, confirm_design
 import json
 import stat
 import subprocess
@@ -18,6 +19,7 @@ class RecordTest(unittest.TestCase):
                            dict(name="추출", returned_scope="첫 행", error="중단")],
                     missing_evidence=["3쪽 원문"])
         with TemporaryDirectory() as directory:
+            confirm_design(Path(directory))
             run = subprocess.run([sys.executable, record.__file__, directory],
                                  input=json.dumps(data), capture_output=True,
                                  text=True, check=True)
@@ -30,7 +32,7 @@ class RecordTest(unittest.TestCase):
             self.assertEqual(json.loads(other.read_text())["tools"], [])
             data["tools"][0]["error"] = "미확인"
             data["tools"][1]["returned_scope"] = "미확인"
-            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), data)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), dict(data, revision="v1-2"))
 
     def test_unobserved_is_unknown(self):
         saved = record.normalize(dict(executed=True, input=" ", version=None))

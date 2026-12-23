@@ -28,7 +28,7 @@ def normalize(data):
         raise ValueError("기록 항목을 확인하세요.")
     record = {key: observation(data.get(key)) for key in FIELDS}
     author = observation(data.get("result_by"))
-    if author not in ("AI", "사용자", UNKNOWN):
+    if author not in ("AI", "사용자", "코드", UNKNOWN):
         raise ValueError("결과 작성자를 확인하세요.")
     record["result_by"] = author if record["result"] != UNKNOWN else UNKNOWN
     missing = [key for key, value in record.items() if value == UNKNOWN]
@@ -60,7 +60,13 @@ def normalize(data):
 
 
 def save(folder, data):
-    return save_private(folder, normalize(data))
+    normalized = normalize(data)
+    if __package__:
+        from .agreement import ready
+    else:
+        from agreement import ready
+    normalized["revision"] = ready(folder)
+    return save_private(folder, normalized)
 
 
 def save_private(folder, record):
