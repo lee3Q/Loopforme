@@ -45,6 +45,7 @@ class InstallTest(unittest.TestCase):
         import json
         from unittest.mock import patch
         from install import install_user
+        from skills.loopforme.intake import WELCOME
 
         for client, env in (("codex", "CODEX_HOME"), ("claude", "CLAUDE_CONFIG_DIR")):
             with self.subTest(client=client), TemporaryDirectory() as tmp:
@@ -55,12 +56,12 @@ class InstallTest(unittest.TestCase):
                     self.assertIn("설치 완료", install_user(client))
                     target = home / "skills" / "loopforme"
                     self.assertEqual({p.name for p in target.iterdir()},
-                                     {"SKILL.md"} | {p.name for p in (ROOT / "skills/loopforme").glob("*.py")})
+                                     {"SKILL.md", "FIELD.md", "PROTOCOL.md"} | {p.name for p in (ROOT / "skills/loopforme").glob("*.py")})
                     self.assertIn("name: loopforme", (target / "SKILL.md").read_text())
                     self.assertIn("이미", install_user(client))
                     result = subprocess.check_output([sys.executable, "-B", target / "intake.py"],
                                                      cwd=work, text=True, input="{}")
-                    self.assertEqual(json.loads(result)["message"], "다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?")
+                    self.assertEqual(json.loads(result), {"step": "onboarding", "message": WELCOME})
                     self.assertEqual(list(work.iterdir()), [])
                     (target / "SKILL.md").write_text("custom")
                     with self.assertRaises(ValueError):

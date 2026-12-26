@@ -22,6 +22,16 @@ class ProgressTest(unittest.TestCase):
             [sys.executable, SKILL / "progress.py", self.folder, *args]
         ))
 
+    def test_preserve_unfinished_approved_stage(self):
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            stage = folder / ".loop4me-step-1.json.tmp"
+            stage.write_text("다른 실습의 초안")
+            with self.assertRaises(FileExistsError):
+                progress(folder, 1)
+            self.assertEqual(list(folder.iterdir()), [stage])
+            self.assertEqual(stage.read_text(), "다른 실습의 초안")
+
     def test_schedule_and_resume_after_every_stage(self):
         guide = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         state = self.cli()

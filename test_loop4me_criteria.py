@@ -12,7 +12,7 @@ SKILL = Path(__file__).parent / "skills/loopforme"
 
 class CriteriaTest(unittest.TestCase):
     def setUp(self):
-        guide = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        guide = (SKILL / "PROTOCOL.md").read_text(encoding="utf-8")
         section = guide.split("## 3단계에서 채택 조건 정하기")[1]
         self.plan = json.loads(section.split("```json")[1].split("```")[0])["plan"]
         self.plan["confirmed"] = True

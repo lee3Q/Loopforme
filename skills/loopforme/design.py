@@ -5,13 +5,10 @@ import json
 import os
 import sys
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 if __package__:
-    from .lesson import pending
     from .criteria import known
 else:
-    from lesson import pending
     from criteria import known
 
 ORIGINS = ("기존 피드백", "AI 추가 제안", "참가자")
@@ -66,9 +63,6 @@ def design(folder, data):
     private = folder / "loop4me-private"
     if private.is_symlink() or (private.exists() and private.stat().st_mode & 0o077):
         raise ValueError("본인만 접근 가능한 비공개 폴더를 사용하세요.")
-    node = pending(folder)
-    if node:
-        return dict(can_execute=False, step="lesson", message=f"{node}에서 막힌 부분부터 다시 볼게요.")
     version = 0
     while True:
         path = private / f"design-v{version + 1}.json"
@@ -134,10 +128,15 @@ def design(folder, data):
 
 
 def write_new(path, state):
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent) as temp:
-        json.dump(state, temp, ensure_ascii=False, indent=2)
-        temp.flush()
-        os.link(temp.name, path)
+    """승인한 경로에만 새 기록을 게시한다. 미처 정리하지 못한 초안도 보존한다."""
+    staging = path.with_name(f".{path.name}.tmp")
+    fd = os.open(staging, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(state, stream, ensure_ascii=False, indent=2)
+        os.link(staging, path)
+    finally:
+        staging.unlink()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""최종 판정으로 공유 한 장과 다음 세션용 비공개 절차를 만든다."""
+"""최종 인계 또는 지금까지 설계한 ADR과 재사용 루프를 만든다."""
 
 import argparse
 from difflib import SequenceMatcher
@@ -13,12 +13,10 @@ if __package__:
     from .criteria import known
     from .design import write_new
     from .gate import gate, read
-    from .progress import progress
 else:
     from criteria import known
     from design import write_new
     from gate import gate, read
-    from progress import progress
 
 
 def summary(value, runs):
@@ -40,8 +38,6 @@ def summary(value, runs):
 
 
 def handoff(folder, data):
-    if progress(folder).get("waiting"):
-        raise ValueError("이해 확인을 먼저 마치세요.")
     private = folder / "loop4me-private"
     if private.stat().st_mode & 0o077:
         raise ValueError("비공개 폴더 권한을 확인하세요.")
@@ -138,11 +134,76 @@ def handoff(folder, data):
     return paths
 
 
+TAKEAWAY_LAYOUT = {
+    "adr": ("ADR.md", "설계 결정 기록 (ADR)",
+            ("배경과 목표", "결정과 이유", "검토한 대안", "관측과 판정", "남은 질문")),
+    "loop": ("LOOP.md", "재사용 루프",
+             ("다음에 준비할 입력", "Run · 실행", "Trace · 기록", "Judge · 평가",
+              "Edit · 수정", "Gate · 채택 결정", "종료 조건", "다음에 이어갈 행동")),
+}
+
+
+def takeaway(folder, data, *, only=None):
+    """미리보기는 파일을 읽거나 쓰지 않는다. 승인한 내용만 새 파일로 저장한다."""
+    if not isinstance(data, dict) or data.keys() != {"confirmed", "status", "adr", "loop"}:
+        raise ValueError("확인 여부, 현재 상태, ADR, 재사용 루프를 지정하세요.")
+    if type(data["confirmed"]) is not bool or data["status"] not in ("중단", "완료"):
+        raise ValueError("파일 저장 동의와 실제 실습 종료 상태를 확인하세요.")
+    documents = {}
+    for key, (filename, title, headings) in TAKEAWAY_LAYOUT.items():
+        sections = data[key]
+        if (not isinstance(sections, dict) or sections.keys() != set(headings)
+                or any(not isinstance(body, str) or not body.strip() for body in sections.values())):
+            raise ValueError(f"{filename}의 모든 항목에 실제 내용이나 미정·미실행 상태를 넣으세요.")
+        documents[filename] = f"# {title}\n\n실습 상태 · {data['status']}\n" + "".join(
+            f"\n## {heading}\n\n{sections[heading].strip()}\n" for heading in headings
+        )
+    if only is not None:
+        if only not in documents:
+            raise ValueError("승인 대상은 ADR.md 또는 LOOP.md입니다.")
+        documents = {only: documents[only]}
+    if not data["confirmed"]:
+        return {"preview": documents}
+    if folder is None:
+        raise ValueError("참가자가 승인한 로컬 저장 경로를 지정하세요.")
+    if folder.is_symlink():
+        raise ValueError("결과를 저장할 실제 폴더를 지정하세요.")
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    missing = {}
+    for filename, content in documents.items():
+        path = folder / filename
+        if path.is_symlink():
+            raise ValueError(f"기존 {filename}을 보존했습니다. 다른 폴더를 선택하세요.")
+        if not path.exists():
+            missing[path] = content
+        elif not path.is_file() or path.read_bytes() != content.encode("utf-8"):
+            raise ValueError(f"기존 {filename}을 보존했습니다. 다른 폴더를 선택하세요.")
+    for path, content in missing.items():
+        # 승인 미리보기와 동일한 이름을 쓰고 기존 임시 파일도 덮어쓰지 않는다.
+        staging = folder / f".{path.name}.tmp"
+        fd = os.open(staging, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as temp:
+                temp.write(content)
+            os.link(staging, path)
+        finally:
+            staging.unlink()
+    return {"saved": {filename: str(folder / filename) for filename in documents}}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path)
+    parser.add_argument("folder", type=Path, nargs="?")
+    parser.add_argument("--takeaway", action="store_true")
+    parser.add_argument("--only", choices=("ADR.md", "LOOP.md"))
     args = parser.parse_args()
+    if args.only and not args.takeaway:
+        parser.error("--only는 --takeaway와 함께 사용하세요.")
+    if args.folder is None and not args.takeaway:
+        parser.error("실습 폴더를 지정하세요.")
     try:
-        print(json.dumps(handoff(args.folder, json.load(sys.stdin)), ensure_ascii=False))
+        data = json.load(sys.stdin)
+        result = takeaway(args.folder, data, only=args.only) if args.takeaway else handoff(args.folder, data)
+        print(json.dumps(result, ensure_ascii=False))
     except (ValueError, OSError) as error:
         parser.error(str(error))

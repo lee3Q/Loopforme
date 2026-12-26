@@ -25,7 +25,7 @@ class ScenarioTest(unittest.TestCase):
     def test_history_lecture(self):
         request = "발표 도입부를 다듬어 주세요."
         correction = "과정은 중간 기록이 있어야 확인할 수 있어요."
-        data = dict(history="yes", task="발표 원고 윤문", request=request,
+        data = dict(lesson="skip", completed=["understood"] * 5, history="yes", task="발표 원고 윤문", request=request,
                     excerpt="\n".join([request, ERROR, correction]), result=ERROR, edit=correction)
         self.assertEqual(intake(**data)["step"], "confirm")
         self.assertEqual(intake(**data, confirmed=True)["step"], "prepare")
@@ -34,8 +34,8 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual((report["decision"], report["items"]), ("기각", ["보호 문단"]))
 
     def test_no_history_pdf(self):
-        self.assertEqual(intake(history="none")["step"], "task")
-        self.assertEqual(intake(history="none", task="PDF 조사")["step"], "prepare")
+        self.assertEqual(intake(lesson="skip", completed=["understood"] * 5, history="none")["step"], "task")
+        self.assertEqual(intake(lesson="skip", completed=["understood"] * 5, history="none", task="PDF 조사")["step"], "prepare")
         progress(self.folder, 1)
         design(self.folder, dict(problem="수치의 출처를 못 찾겠어요", ideal="쪽수와 수치 병기",
             rules={"출처": dict(origin="참가자", check="쪽수와 수치가 발췌와 일치")}))
