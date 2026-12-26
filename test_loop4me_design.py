@@ -13,7 +13,7 @@ class DesignTest(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.folder = Path(directory.name)
-        doc = Path(design.__file__).with_name("SKILL.md").read_text(encoding="utf-8")
+        doc = Path(design.__file__).with_name("PROTOCOL.md").read_text(encoding="utf-8")
         self.draft = json.loads(doc.split("## 2단계 실행 전 설계 대화")[1]
                                 .split("```json")[1].split("```")[0])
 

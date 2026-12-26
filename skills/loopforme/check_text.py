@@ -10,6 +10,9 @@ def inspect_text(text, rules):
         if op == "max_chars":
             count = len(text)
             passed = count <= value
+        elif op == "equals":
+            count = int(text == value)
+            passed = count == 1
         elif op == "paragraph":
             count = re.split(r"\n[ \t]*\n+", text.rstrip("\n")).count(value)
             passed = count == 1

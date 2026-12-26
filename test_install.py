@@ -56,7 +56,7 @@ class InstallTest(unittest.TestCase):
                     self.assertIn("설치 완료", install_user(client))
                     target = home / "skills" / "loopforme"
                     self.assertEqual({p.name for p in target.iterdir()},
-                                     {"SKILL.md"} | {p.name for p in (ROOT / "skills/loopforme").glob("*.py")})
+                                     {"SKILL.md", "FIELD.md", "PROTOCOL.md"} | {p.name for p in (ROOT / "skills/loopforme").glob("*.py")})
                     self.assertIn("name: loopforme", (target / "SKILL.md").read_text())
                     self.assertIn("이미", install_user(client))
                     result = subprocess.check_output([sys.executable, "-B", target / "intake.py"],

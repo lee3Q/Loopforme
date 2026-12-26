@@ -217,6 +217,28 @@ class TakeawayTest(unittest.TestCase):
             self.assertEqual(path.stat().st_mode & 0o077, 0)
         self.assertEqual(takeaway(self.folder, approved), saved)
 
+    def test_only_selected_takeaway_is_written(self):
+        from skills.loopforme.handoff import takeaway
+
+        for name in ("ADR.md", "LOOP.md"):
+            folder = self.folder / name[:-3]
+            preview = takeaway(folder, self.data, only=name)["preview"]
+            self.assertEqual(list(preview), [name])
+            self.assertFalse(folder.exists())
+            takeaway(folder, dict(self.data, confirmed=True), only=name)
+            self.assertEqual({p.name: p.read_text() for p in folder.iterdir()}, preview)
+
+    def test_existing_stage_is_preserved(self):
+        from skills.loopforme.handoff import takeaway
+
+        self.folder.mkdir()
+        marker = self.folder / ".ADR.md.tmp"
+        marker.write_text("기존 초안")
+        with self.assertRaises(FileExistsError):
+            takeaway(self.folder, dict(self.data, confirmed=True))
+        self.assertEqual(list(self.folder.iterdir()), [marker])
+        self.assertEqual(marker.read_text(), "기존 초안")
+
     def test_does_not_overwrite_and_allows_retry_after_partial_save(self):
         from skills.loopforme.handoff import takeaway
 

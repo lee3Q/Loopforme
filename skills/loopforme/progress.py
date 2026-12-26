@@ -2,14 +2,12 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 if __package__:
-    from .lesson import pending
+    from .design import write_new
 else:
-    from lesson import pending
+    from design import write_new
 
 STAGES = (
     ("업무 선택", 10, "다시 해 볼 반복 업무 하나를 고르세요."),
@@ -55,11 +53,6 @@ def progress(folder, finish=None):
     decision = private / "edit.json"
     if private.is_symlink() or decision.is_symlink():
         raise ValueError("수정 기록의 심볼릭 링크는 사용할 수 없습니다.")
-    node = pending(folder)
-    if node:
-        if finish is not None:
-            raise ValueError(f"{node} 이해 확인을 먼저 마치세요.")
-        return dict(current, waiting=node, stage=node, next_action=f"{node}에서 막힌 부분부터 예로 다시 살펴보세요.")
     if decision.exists():
         saved = json.loads(decision.read_text(encoding="utf-8"))
         if saved.get("mode") == "기존 유지":
@@ -88,10 +81,7 @@ def progress(folder, finish=None):
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     updated = checkpoint(finish)
     # 완전히 쓴 파일만 공개하고 이미 있는 기록은 덮어쓰지 않는다.
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder) as tmp:
-        json.dump(updated, tmp, ensure_ascii=False, indent=2)
-        tmp.flush()
-        os.link(tmp.name, folder / f"loop4me-step-{finish}.json")
+    write_new(folder / f"loop4me-step-{finish}.json", updated)
     return updated
 
 

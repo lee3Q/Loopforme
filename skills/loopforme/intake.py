@@ -3,65 +3,39 @@
 import json
 import sys
 
-if __package__:
-    from .lesson import REVIEW, review_prompt
-else:
-    from lesson import REVIEW, review_prompt
-
 WELCOME = (
-    "안녕하세요! Loopforme 실습 코치예요. 오늘 루프 엔지니어링의 처음부터 끝까지 함께할게요.\n\n"
-    "강의에서 다룬 개념을 복습한 뒤, 반복 업무 하나의 루프를 설계하고 직접 돌려 봐요.\n\n"
-    "**오늘의 순서**  개념 복습 → 업무 선택 → 루프 설계 → 실행 → 개선 → 정리·저장\n\n"
-    "① 핵심을 보고 한 문장으로 복습하기\n"
-    "② 바로 한 문장으로 복습하기\n\n"
-    "각 개념에서 답하거나 ‘이 개념 건너뛰기’라고 말할 수 있어요.\n\n"
-    "어느 쪽으로 시작할까요? 번호만 말씀해도 돼요."
-)
-WORK = (
-    "**업무 선택**\n\n"
-    "① 예전 AI 대화에서 다시 해 볼 업무 가져오기(Harvest)\n"
-    "② 새 업무로 시작하기\n\n"
-    "어느 쪽으로 실습할까요?"
+    "안녕하세요! Loopforme 실습 코치예요. 실제 업무 한 건을 설계하고 실행한 뒤 개선해 봐요.\n\n"
+    "① 직접 고른 이전 대화 발췌 가져오기(Harvest)\n② 새 업무로 시작하기\n\n"
+    "어느 쪽으로 시작할까요? 이미 할 업무가 있다면 바로 말씀해 주세요."
 )
 FIELDS = (("request", "원래 요청"), ("result", "AI 결과"), ("edit", "사람이 고친 부분"))
-ORDER = tuple(REVIEW)
 
 
-def intake(*, lesson=None, completed=(), concept=None, action=None, history=None, task="",
+def route(fit, confirmed=False):
+    """코치가 해석한 제안을 사용자 확인 없이 결정으로 처리하지 않는다."""
+    options = {
+        "simple": "매번 같은 규칙이라면 한 번 실행하고 검사하면 돼요. 실제 예시 한 건으로 확인해 볼게요.",
+        "keep": "현재 방식을 유지합니다. 잘된 근거와 다음에도 지킬 조건을 남길게요.",
+        "case": "이번 결과를 고칩니다. 같은 입력에서 무엇이 나아져야 하나요?",
+        "system": "다음에도 쓸 절차를 고칩니다. 예전부터 잘되던 일 하나를 꼽는다면 어떤 건가요?",
+    }
+    if fit not in options:
+        raise ValueError("simple, keep, case, system 중 하나를 지정하세요.")
+    if confirmed is not True:
+        return {"step":"fit", "message":"이 업무에서는 결과를 보면서 무엇을 다시 판단하시나요?"}
+    return {"step":fit, "message":options[fit], "needs_edit":fit in ("case", "system")}
+
+
+def intake(*, fit=None, lesson=None, completed=(), concept=None, action=None, history=None, task="",
            excerpt="", request="", result="", edit="", confirmed=False):
-    if lesson is None:
-        return {"step": "onboarding", "message": WELCOME}
-    if lesson not in ("learn", "skip"):
-        raise ValueError("복습 방식을 먼저 선택하세요.")
-    if (not isinstance(completed, (list, tuple)) or len(completed) > len(ORDER)
-            or any(status not in ("understood", "skipped") for status in completed)):
-        raise ValueError("확인하거나 건너뛴 개념의 순서를 확인하세요.")
-    completed = list(completed)
-    if action not in (None, "understood", "skip", "explain", "retry"):
-        raise ValueError("현재 개념에서 할 행동을 확인하세요.")
-    if action is not None and (len(completed) == len(ORDER) or concept != ORDER[len(completed)]):
-        raise ValueError("지금 대기 중인 개념을 지정하세요.")
-    if action == "understood":
-        completed.append("understood")
-    elif action == "skip":
-        completed.append("skipped")
-
-    if len(completed) < len(ORDER):
-        concept = ORDER[len(completed)]
-        label, summary, check, supplement = REVIEW[concept]
-        sections = [f"**{len(completed) + 1}/{len(ORDER)} · {label}({concept})**"]
-        if action == "explain":
-            sections.append(supplement)
-        elif lesson == "learn" and action != "retry":
-            sections.append(summary)
-        sections.append(review_prompt(concept))
-        return {"step": "concept", "concept": concept, "completed": completed,
-                "message": "\n\n".join(sections), "check": check}
-
-    if action in ("understood", "skip"):
-        return {"step": "work", "completed": completed, "message": WORK}
+    if fit is not None:
+        return route(fit, confirmed)
+    missing = ("", "미확인", "미정", "없음", "모름", "unknown")
     if history is None:
-        return {"step": "work", "message": WORK}
+        if task.strip() not in missing:
+            return {"step": "prepare", "message": ("안녕하세요! Loopforme 실습 코치예요. 실제 업무 한 건을 설계하고 실행한 뒤 개선해 봐요.\n\n"
+                    f"‘{task.strip()}’에서 어떤 결과가 나오면 그대로 쓸 수 있을까요?")}
+        return {"step": "onboarding", "message": WELCOME}
     if history == "yes":
         if not excerpt.strip():
             return {"step": "excerpt", "message": "민감정보를 지우고 사용할 대화 부분만 골라 주시겠어요?"}

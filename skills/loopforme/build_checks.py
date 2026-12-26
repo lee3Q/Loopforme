@@ -17,7 +17,7 @@ def validate(spec):
         if not isinstance(name, str) or not name.strip() or not isinstance(rule, dict) or set(rule) != {"op", "value"}:
             raise ValueError("검사 이름과 op, value를 확인하세요.")
         op, value = rule["op"], rule["value"]
-        if op in ("contains", "excludes", "paragraph"):
+        if op in ("contains", "excludes", "paragraph", "equals"):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError("비교할 문구가 비어 있습니다.")
         elif op == "max_chars":

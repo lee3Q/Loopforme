@@ -63,22 +63,19 @@ class LessonTest(unittest.TestCase):
                 self.assertEqual(supplement["question"], card["question"])
                 self.assertIn("message", supplement)
                 self.assertEqual(json.loads(self.path.read_text()), node)
-                self.assertEqual(progress(self.folder)["waiting"], node)
-                with self.assertRaises(ValueError):
-                    progress(self.folder, 1)
+                self.assertEqual(progress(self.folder)["completed"], 0)
                 self.assertEqual(lesson(self.folder, skip=node), {"waiting": None, "outcome": "skipped"})
                 self.assertFalse(self.path.exists())
                 self.assertEqual(progress(self.folder)["completed"], 0)
 
-    def test_explanation_unblocks_without_changing_design(self):
+    def test_prior_marker_preserves_confirmed_design(self):
         progress(self.folder, 1)
         confirm_design(self.folder)
         before = loop(self.folder, {})
         lesson(self.folder, pause="Trace")
-        self.assertFalse(design(self.folder, {})["can_execute"])
-        self.assertFalse(loop(self.folder, {})["can_execute"])
-        with self.assertRaises(ValueError):
-            save(self.folder, dict(executed=True, result="견적"))
+        self.assertTrue(design(self.folder, {})["can_execute"])
+        self.assertEqual(loop(self.folder, {}), before)
+        self.assertEqual(self.path.read_text(), json.dumps("Trace"))
         for bad in [dict(pause="Edit"), dict(explained="Judge"), dict(skip="Judge")]:
             with self.assertRaises(ValueError):
                 lesson(self.folder, **bad)
@@ -87,7 +84,7 @@ class LessonTest(unittest.TestCase):
         self.assertEqual(loop(self.folder, {}), before)
         self.assertEqual(progress(self.folder, 2)["completed"], 2)
 
-    def test_unchanged_decision_cannot_hide_pending_question(self):
+    def test_legacy_marker_survives_unchanged_decision(self):
         progress(self.folder, 1)
         confirm_design(self.folder)
         record = save(self.folder, dict(executed=True, result="검토 기한 표시"))
@@ -95,14 +92,12 @@ class LessonTest(unittest.TestCase):
         data = dict(record=record.name, quote="기한 표시", confirmed=True,
                     mode="기존 유지", original={"양식": ["제목"]})
         lesson(self.folder, pause="Trace")
-        with self.assertRaises(ValueError):
-            edit(self.folder, data)
-        lesson(self.folder, explained="Trace")
         edit(self.folder, data)
+        self.assertEqual(pending(self.folder), "Trace")
+        lesson(self.folder, explained="Trace")
         lesson(self.folder, pause="Gate")
-        self.assertEqual(progress(self.folder)["waiting"], "Gate")
-        with self.assertRaisesRegex(ValueError, "이해 확인"):
-            handoff(self.folder, {})
+        self.assertEqual(progress(self.folder)["stage"], "실습 종료")
+        self.assertEqual(pending(self.folder), "Gate")
         lesson(self.folder, explained="Gate")
         self.assertEqual(progress(self.folder)["stage"], "실습 종료")
 
@@ -114,7 +109,8 @@ class LessonTest(unittest.TestCase):
         self.assertFalse(self.folder.exists())
         self.assertNotIn("message", cli("lesson.py", "--pause", "Judge"))
         self.assertIn("관찰한 사실", cli("lesson.py", "--explain")["message"])
-        self.assertEqual(cli("progress.py")["waiting"], "Judge")
+        self.assertEqual(cli("progress.py", "--finish", "1")["completed"], 1)
+        self.assertEqual(cli("lesson.py")["waiting"], "Judge")
         self.assertEqual(cli("lesson.py", "--skip", "Judge")["outcome"], "skipped")
         self.assertNotIn("waiting", cli("progress.py"))
 

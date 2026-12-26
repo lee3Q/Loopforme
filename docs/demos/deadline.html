@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>콜론 하나에 달라진 납기일 · OOO Seed</title>
+<style>
+:root{color-scheme:dark;--bg:#141714;--fg:#f4f4ee;--good:#c1fa77;--warn:#ffaf94;--sub:#c1c9bd;--line:#566053}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:clamp(18px,2.25vw,42px)/1.4 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+main{width:min(100%,1900px);margin:auto;min-height:100dvh;padding:3.2vh 5.75vw 4vh;display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:.7em;color:var(--sub);font-size:clamp(17px,1.42vw,30px)}
+header{padding-bottom:2vh;border-bottom:1px solid var(--line)}
+section{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:3.3vh}
+.kicker{font-weight:600;color:var(--good);font-size:.79em}
+h1{font-size:clamp(34px,4.2vw,88px);line-height:1.17;margin:1.7vh 0 2vh;letter-spacing:-.045em}
+p{margin:0 0 2.4vh}.hint{margin:2.7vh 0 0;color:var(--sub);font-size:.91em}
+strong{color:var(--good);font-weight:750}.fail{color:var(--warn)}
+.example{font-weight:600;font-size:1.53em;line-height:1.25;margin:3.5vh 0}
+mark{background:var(--good);color:var(--bg);padding:0 .1em}
+table{border-collapse:collapse;width:100%;font-size:.96em}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:.31em .15em}
+th{font-size:.77em;color:var(--sub);font-weight:500}td:last-child{font-weight:700}td:first-child{width:50%}
+footer{border-top:1px solid var(--line);padding-top:2.4vh}
+nav{display:flex;gap:.65em}button{font:inherit;font-weight:650;color:var(--fg);background:transparent;border:1px solid var(--line);padding:.48em 1em;border-radius:5px;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:3px}button:disabled{opacity:.35;cursor:default}
+#next{background:var(--good);color:var(--bg);border-color:var(--good)}
+@media(max-width:740px){main{padding:3vh 5vw}header,footer{font-size:16px;flex-wrap:wrap}.hint{font-size:1em}td:first-child{width:47%}nav{margin-left:auto}section{gap:1.4vh}.example{font-size:1.26em}td{vertical-align:top}.keys{display:none}}
+@media(max-height:600px) and (min-width:741px){main{padding-block:2vh}body{font-size:min(2.36vw,4.2vh)}h1{font-size:7.2vh}.hint{margin-top:1.8vh}}
+</style>
+<main>
+<header><span>OOO Seed 1기　/　납기일 추출</span><span id="count"></span></header>
+<section id="screen" aria-live="polite"></section>
+<footer><span>합성 문장으로 직접 계산<span class="keys">　·　← → 또는 스페이스</span></span>
+<nav><button id="back">이전</button><button id="next">다음</button></nav></footer>
+</main>
+<script>
+const prior=[
+ ['검토 4월 2일, 납기 4월 7일','4월 7일'],
+ ['시작 5월 3일, 납기 5월 9일','5월 9일'],
+ ['납기 6월 1일, 검토 6월 4일','6월 1일'],
+ ['검토 8월 3일','미정']
+]
+const fresh=['검토 9월 1일, 납기: 9월 2일','9월 2일']
+const other=['청구 10월 1일, 납기 : 10월 7일','10월 7일']
+const last=['검토 11월 2일, 납기:11월 14일','11월 14일']
+const original=/(\d{1,2}월\s*\d{1,2}일)/,label=/납기\s*(\d{1,2}월\s*\d{1,2}일)/,colon=/납기\s*:?\s*(\d{1,2}월\s*\d{1,2}일)/
+const run=(rule,row)=>row[0].match(rule)?.[1]??'미정'
+const passes=(rule,row)=>run(rule,row)===row[1]
+const fmt=(rule,row)=>'<span class="'+(passes(rule,row)?'':'fail')+'">'+run(rule,row)+'</span>'
+function table(rows,first,second,titles){
+ let result='<table><thead><tr><th>입력</th><th>'+titles[0]+'</th><th>'+titles[1]+'</th></tr></thead><tbody>'
+ rows.forEach((row,i)=>{result+='<tr><td>'+row[0]+'</td><td>'+(first===original&&i===3?'미실행':fmt(first,row))+'</td><td>'+fmt(second,row)+'</td></tr>'})
+ return result+'</tbody></table>'
+}
+function frame(label,title,html,note){
+ return '<div class="kicker">'+label+'</div><h1>'+title+'</h1>'+html+'<p class="hint">'+note+'</p>'
+}
+const views=[
+ ()=>frame('지난 회차　·　잠정 채택','네 건 다 맞혔어요',table(prior,original,label,['첫 날짜','납기 다음 날짜']),'납기가 없으면 ‘미정’으로 쓰기로 했습니다. 내일도 이 규칙을 쓸까요?'),
+ ()=>frame('Run　·　새 문서','이번엔 무슨 날짜가 나올까요?','<p class="example">'+fresh[0]+'</p>','지난번에 통과한 방법을 그대로 씁니다.'),
+ ()=>frame('Trace　·　기대와 실제','답은 9월 2일인데요','<p class="example">'+fresh[0]+'</p><p>실제로 돌아온 값　<strong class="fail">'+run(label,fresh)+'</strong></p>','새 형식에 그대로 적용하는 건 기각합니다. 어디서 어긋났을까요?'),
+ ()=>{let plain=[fresh[0].replace(':',''),fresh[1]];return frame('Judge　·　한 조건만 바꿔 대조','콜론 하나만 빼 봤어요','<table><thead><tr><th>한 군데만 다른 두 입력</th><th>같은 추출 규칙의 결과</th></tr></thead><tbody><tr><td>'+fresh[0].replace(':','<mark>:</mark>')+'</td><td>'+fmt(label,fresh)+'</td></tr><tr><td>'+plain[0]+'</td><td>'+fmt(label,plain)+'</td></tr></tbody></table>','‘납기’ 뒤에 공백과 날짜만 허용했어요. 콜론도 하나까지 허용하면 어떨까요?')},
+ ()=>{let checks=prior.filter(s=>passes(label,s)&&passes(colon,s)).length;return frame('Edit　·　콜론을 한 번까지 허용','고쳤어요. 이제 써도 될까요?',table([fresh,other],label,colon,['기존','수정'])+'<p class="hint">이전 회차의 네 건　<strong>'+checks+' / 4 유지</strong></p>','판정은 보류합니다. 따로 빼둔 새 문서를 아직 안 봤어요.')},
+ ()=>frame('Gate　·　바꾸지 않고 마지막 검사','콜론 뒤에 공백이 없으면요?','<p class="example">'+last[0]+'</p>','수정한 규칙을 고정하고 이 한 건만 확인합니다.'),
+ ()=>{const count=[...prior,fresh,other,last].filter(s=>passes(colon,s)).length;return frame('Gate　·　'+(count===7?'잠정 채택':'기각'),'다음에는 어디까지 맡기실 거예요?','<p class="example">'+last[0]+'　→　<strong>'+run(colon,last)+'</strong></p><p>이번에 확인한 일곱 건 중 <strong>'+count+'건</strong>이 맞았습니다.</p>','연도나 다른 날짜 형식은 시험하지 않았습니다. 새 형식은 원문과 다시 대조합니다.')}
+]
+const actions=['새 문서 보기','기존 방식으로 실행','원인 확인','한 곳 수정 후 검사','새 사례 보기','수정 방식으로 실행','처음부터']
+let index=0
+const el=id=>document.getElementById(id)
+function render(){
+ el('screen').innerHTML=views[index]().replace(/\d{1,2}월 \d{1,2}일/g,'<span style="white-space:nowrap">$&</span>')
+ el('count').textContent=(index+1)+' / '+views.length
+ el('back').disabled=index===0
+ el('next').textContent=actions[index];window.scrollTo(0,0)
+}
+function advance(){index=(index+1)%views.length;render()}
+function back(){index=Math.max(index-1,0);render()}
+el('next').onclick=advance;el('back').onclick=back
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();advance()}
+ if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();back()}
+ if(e.key==='Home'){e.preventDefault();index=0;render()}
+})
+render()
+</script>
+</html>

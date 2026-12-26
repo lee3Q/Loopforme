@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>내일 같은 일이 들어오면 · Loop4Me</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#181d18;--sub:#536052;--line:#b9c5b8;--dark:#1d3323;--accent:#c1fa77}
+body{margin:0;background:#eff2ec;color:var(--ink);font:17px/1.55 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+main{max-width:900px;margin:28px auto 64px;background:#fff;padding:48px 6%;padding-inline:min(6vw,55px)}
+header{border-block:1px solid var(--ink);padding:17px 0 28px}
+header>div,.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header>div{font-size:14px;letter-spacing:.02em;color:var(--sub)}
+strong{color:var(--ink);font-size:17px}
+h1{font-size:clamp(31px,5vw,49px);letter-spacing:-.055em;line-height:1.18;margin:32px 0 14px}
+p{margin:0;color:var(--sub);font-size:16px}
+h2{font-size:21px;letter-spacing:-.04em;margin:0;padding:22px 0 12px}
+section{padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:baseline;gap:14px;padding:8px 0}
+.row+.row{border-top:1px solid #e1e6df}
+label{font-size:16px;font-weight:650;letter-spacing:-.025em}
+em{font:600 14px system-ui;color:#306038;display:inline-block;width:56px}
+textarea,select,button{font:inherit;color:inherit}
+textarea,select{width:100%;border:1px solid #d0dbcd;background:#f9fbf7;border-radius:3px;padding:10px 12px;min-height:48px}
+textarea{vertical-align:middle;display:block;resize:vertical;overflow:hidden}
+textarea::placeholder{color:#62735e}
+:focus-visible{outline:3px solid #477733;outline-offset:2px}
+select{max-width:100%;text-overflow:ellipsis}
+button{background:white;border:1px solid var(--dark);padding:10px 17px;border-radius:4px;cursor:pointer;font-weight:650}
+button:hover{background:#eaf9d8}
+button.primary{background:var(--dark);color:var(--accent)}
+button.primary:hover{background:#33563a}
+.printonly{display:none}
+footer{padding-top:25px}
+footer p{font-size:14px;margin-top:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+#state{font-size:14px;color:var(--sub)}
+@media(max-width:680px){main{margin:0;padding-top:20px}.row{grid-template-columns:1fr;gap:6px;padding:12px 0}textarea{font-size:16px}header>div{font-size:12px}h1{margin-top:23px}h2{font-size:20px}header{padding-bottom:20px}}
+@page{size:A4;margin:14mm 15mm}
+@media print{
+ body{background:white;font-size:10pt;line-height:1.35}
+ main{margin:0;padding:0}
+ header{padding:2mm 0 4mm}
+ header>div,header strong{font-size:9pt}
+ h1{font-size:24pt;line-height:1.2;margin:4mm 0 1mm}
+ h2{font-size:13pt;padding:4mm 0 1.5mm;break-after:avoid}
+ section{padding-bottom:1.5mm}
+ .row{grid-template-columns:40mm 1fr;gap:3mm;padding:2mm 0;break-inside:avoid}
+ .row:last-child{border-bottom:0}
+ label{font-size:10pt}em{font-size:9pt;width:14mm}
+ p{font-size:9pt}
+ .printonly{display:block;min-height:9mm;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10pt}
+ .empty{font-size:9pt;color:#5b675a}
+ select,textarea,.screen,footer{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><strong>Loop4Me</strong><span>OOO Seed 1기　·　2026.12.27</span></div>
+<h1>내일 같은 일이 들어오면</h1>
+<p>내가 직접 내린 결정과 그 근거를 한 줄씩 적으세요. 실명과 원문을 가리고, 안 한 일은 ‘미실행’, 결과를 못 본 일은 ‘미확인’으로 적습니다.</p>
+</header>
+<noscript>이 기록지를 편집하려면 자바스크립트가 필요합니다. 같은 폴더의 공유-한장.md로도 작성할 수 있습니다.</noscript>
+<div id="sheet"></div>
+<footer>
+<div class="bar"><span id="state" role="status">자동 저장되지 않습니다.</span><div class="actions"><button id="print">인쇄 · PDF</button><button id="save" class="primary">내 기록 저장</button></div></div>
+<p>저장을 누르면 내 기기에 Markdown 파일을 내려받습니다. 이 페이지에서는 외부로 전송하지 않습니다. 공유할 때는 저장한 내용을 한 번 더 확인하세요.</p>
+</footer>
+</main>
+<script>
+'use strict';
+const groups=[
+ ['내가 자꾸 고친 부분',[
+  ['problem','해결하려는 문제','평소 하던 방식에서 무엇을 자꾸 다시 고쳤나요?'],
+  ['scope','오늘 다룬 범위',['이번 결과 한 건','다음에도 쓸 작업 방식','간단한 처리 한 번','기존 방식 유지']],
+  ['need','반복할 이유','결과를 보고 바꿀 판단이 있나요? 한 번이면 충분한 이유도 좋습니다.']
+ ]],
+ ['직접 해 본 일',[
+  ['run','Run','어떤 입력으로 평소 하던 일을 어떻게 했나요?','실행'],
+  ['trace','Trace','요청과 실제 응답 중 어디까지 확인했나요?','기록'],
+  ['judge','Judge','기대한 것과 달랐던 점은 무엇인가요? 원인 가설은 따로 적으세요.','평가'],
+  ['edit','Edit','무엇 하나를 바꿨나요? 그대로 뒀다면 그 이유를 적으세요.','수정'],
+  ['gate','Gate','어떤 조건을 지켜야 쓰기로 했나요? 언제 기각하거나 보류하나요?','채택 결정'],
+  ['roles','누가 판단했나','코드와 AI에 맡긴 일, 내가 직접 확인한 일을 나눠 적으세요.']
+ ]],
+ ['실제 결과와 내 결정',[
+  ['compare','전후 비교','같은 입력에서 나온 기존 결과와 바꾼 결과를 적으세요.'],
+  ['other','새 사례와 회귀','다른 일에서도 나아졌나요? 원래 잘하던 일은 그대로인가요?'],
+  ['decision','내가 내린 결정',['이번 결과 채택','다음 절차 잠정 채택','기각','보류','기존 유지','단순 처리']],
+  ['reason','결정한 근거','어떤 결과를 보고 결정했나요? 들인 시간이나 비용도 적어 보세요.'],
+  ['next','내일 할 일','여기서 멈춘 이유와 다음에 다시 확인할 한 가지를 적으세요.']
+ ]]
+];
+const el=(name,text)=>{const item=document.createElement(name);if(text)item.textContent=text;return item};
+const by=id=>document.getElementById(id);
+let pending=false;
+function resize(box){if(box.tagName==='TEXTAREA'){box.style.height='auto';box.style.height=box.scrollHeight+2+'px'}}
+function refresh(id){
+ const box=by(id), printable=by(id+'print');resize(box);
+ printable.textContent=box.value.trim()||box.placeholder||box.dataset.list;
+ printable.classList.toggle('empty', !box.value.trim());
+}
+for(const [heading,rows] of groups){
+ let section=el('section');section.append(el('h2',heading));by('sheet').append(section);
+ for(const [id,title,hint,sub] of rows){
+  const row=el('div');row.className='row';const lab=el('label');lab.htmlFor=id;
+  if(sub)lab.append(el('em',title),document.createTextNode(sub));else lab.textContent=title;
+  const select=Array.isArray(hint),box=el(select?'select':'textarea');
+  if(select){box.add(new Option('직접 선택하세요',''));for(const item of hint)box.add(new Option(item,item));box.dataset.list=hint.map(v=>'□ '+v).join('　')}
+  else {box.rows=1;box.placeholder=hint;box.spellcheck=false}
+  box.setAttribute('autocomplete','off');box.id=id;
+  const printable=el('div');printable.className='printonly';printable.id=id+'print';
+  row.append(lab,box,printable);section.append(row);
+  box.addEventListener('input',()=>{refresh(id);pending=true;by('state').textContent='닫기 전에 내 기록을 저장하세요.'});refresh(id);
+ }
+}
+window.addEventListener('resize',()=>document.querySelectorAll('textarea').forEach(resize));
+window.addEventListener('beforeunload',ev=>{if(pending){ev.preventDefault();ev.returnValue=''}});
+by('print').onclick=()=>window.print();
+by('save').onclick=()=>{
+ let text='# 내일 같은 일이 들어오면\n\nLoop4Me · OOO Seed 1기\n';
+ for(const [heading,rows] of groups){
+  text+='\n## '+heading+'\n\n';
+  for(const [id,title,hint,sub] of rows){
+   const value=by(id).value.trim()||'미기록';
+   const safe=value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/!\[/g,'!\\[').replace(/\n/g,'\n  ');
+   text+='- **'+ title +(sub?' · '+sub:'')+'**　'+safe+'\n';
+  }
+ }
+ const link=el('a');const url=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+ link.href=url;link.download='Loop4Me-내일-할-일.md';document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);pending=false;by('state').textContent='내려받은 파일을 확인하세요.';
+};
+</script>
+</body>
+</html>

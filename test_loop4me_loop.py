@@ -13,7 +13,7 @@ class LoopTest(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.folder = Path(directory.name)
-        doc = Path(loop.__file__).with_name("SKILL.md").read_text(encoding="utf-8")
+        doc = Path(loop.__file__).with_name("PROTOCOL.md").read_text(encoding="utf-8")
         self.example = json.loads(doc.split("### 실행 구조 합의와 출력")[1]
                                   .split("```json")[1].split("```")[0])
         design.design(self.folder, dict(problem="요청 누락", ideal="즉시 파악", rules={

@@ -13,3 +13,9 @@ loop4me-share.txt
 !.agents/skills/loopforme/SKILL.md
 .claude/skills/loopforme/*
 !.claude/skills/loopforme/SKILL.md
+
+# Keep individual workshop records out of the public repository.
+실습결과/
+TRACE.json
+ADR.md
+LOOP.md

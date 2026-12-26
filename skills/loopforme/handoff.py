@@ -13,12 +13,10 @@ if __package__:
     from .criteria import known
     from .design import write_new
     from .gate import gate, read
-    from .progress import progress
 else:
     from criteria import known
     from design import write_new
     from gate import gate, read
-    from progress import progress
 
 
 def summary(value, runs):
@@ -40,8 +38,6 @@ def summary(value, runs):
 
 
 def handoff(folder, data):
-    if progress(folder).get("waiting"):
-        raise ValueError("이해 확인을 먼저 마치세요.")
     private = folder / "loop4me-private"
     if private.stat().st_mode & 0o077:
         raise ValueError("비공개 폴더 권한을 확인하세요.")
@@ -147,7 +143,7 @@ TAKEAWAY_LAYOUT = {
 }
 
 
-def takeaway(folder, data):
+def takeaway(folder, data, *, only=None):
     """미리보기는 파일을 읽거나 쓰지 않는다. 승인한 내용만 새 파일로 저장한다."""
     if not isinstance(data, dict) or data.keys() != {"confirmed", "status", "adr", "loop"}:
         raise ValueError("확인 여부, 현재 상태, ADR, 재사용 루프를 지정하세요.")
@@ -162,6 +158,10 @@ def takeaway(folder, data):
         documents[filename] = f"# {title}\n\n실습 상태 · {data['status']}\n" + "".join(
             f"\n## {heading}\n\n{sections[heading].strip()}\n" for heading in headings
         )
+    if only is not None:
+        if only not in documents:
+            raise ValueError("승인 대상은 ADR.md 또는 LOOP.md입니다.")
+        documents = {only: documents[only]}
     if not data["confirmed"]:
         return {"preview": documents}
     if folder is None:
@@ -179,15 +179,15 @@ def takeaway(folder, data):
         elif not path.is_file() or path.read_bytes() != content.encode("utf-8"):
             raise ValueError(f"기존 {filename}을 보존했습니다. 다른 폴더를 선택하세요.")
     for path, content in missing.items():
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder) as temp:
-            temp.write(content)
-            temp.flush()
-            try:
-                os.link(temp.name, path)
-            except FileExistsError:
-                if (path.is_symlink() or not path.is_file()
-                        or path.read_bytes() != content.encode("utf-8")):
-                    raise
+        # 승인 미리보기와 동일한 이름을 쓰고 기존 임시 파일도 덮어쓰지 않는다.
+        staging = folder / f".{path.name}.tmp"
+        fd = os.open(staging, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as temp:
+                temp.write(content)
+            os.link(staging, path)
+        finally:
+            staging.unlink()
     return {"saved": {filename: str(folder / filename) for filename in documents}}
 
 
@@ -195,11 +195,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, nargs="?")
     parser.add_argument("--takeaway", action="store_true")
+    parser.add_argument("--only", choices=("ADR.md", "LOOP.md"))
     args = parser.parse_args()
+    if args.only and not args.takeaway:
+        parser.error("--only는 --takeaway와 함께 사용하세요.")
     if args.folder is None and not args.takeaway:
         parser.error("실습 폴더를 지정하세요.")
     try:
-        action = takeaway if args.takeaway else handoff
-        print(json.dumps(action(args.folder, json.load(sys.stdin)), ensure_ascii=False))
+        data = json.load(sys.stdin)
+        result = takeaway(args.folder, data, only=args.only) if args.takeaway else handoff(args.folder, data)
+        print(json.dumps(result, ensure_ascii=False))
     except (ValueError, OSError) as error:
         parser.error(str(error))

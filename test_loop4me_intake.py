@@ -2,66 +2,38 @@
 
 import unittest
 
-from skills.loopforme.intake import ORDER, WELCOME, intake
-from skills.loopforme.lesson import REVIEW, review_prompt
+from skills.loopforme.intake import intake
 
 
 class IntakeTest(unittest.TestCase):
-    def test_start_modes_both_wait_at_run(self):
-        self.assertEqual(intake(), {"step": "onboarding", "message": WELCOME})
-        for label in ("안녕하세요", "개념 복습", "바로 한 문장으로 복습", "건너뛰기"):
-            self.assertIn(label, WELCOME)
-        for mode in ("learn", "skip"):
-            reply = intake(lesson=mode, history="yes", task="이미 정한 업무")
-            self.assertEqual((reply["step"], reply["concept"], reply["completed"]), ("concept", "Run", []))
-            self.assertTrue(reply["message"].endswith(review_prompt("Run")))
-            self.assertEqual(reply["message"].count("한 문장으로 설명해 주세요."), 1)
-            self.assertEqual(REVIEW["Run"][1] in reply["message"], mode == "learn")
-            self.assertNotIn(REVIEW["Trace"][1], reply["message"])
+    def test_start_and_existing_work(self):
+        reply = intake()
+        self.assertEqual(reply["step"], "onboarding")
+        for text in ("안녕하세요", "설계", "실행", "개선", "Harvest", "새 업무"):
+            self.assertIn(text, reply["message"])
+        for text in ("복습", "퀴즈", "강의"):
+            self.assertNotIn(text, reply["message"])
+        for extra in ({}, {"lesson": "learn"}, {"lesson": "skip", "completed": []}):
+            reply = intake(task="주간 보고", **extra)
+            self.assertEqual(reply["step"], "prepare")
+            for text in ("안녕하세요", "설계", "실행", "개선", "주간 보고", "어떤 결과"):
+                self.assertIn(text, reply["message"])
             self.assertNotIn("Harvest", reply["message"])
+            self.assertEqual(reply["message"].count("?"), 1)
 
-    def test_each_turn_advances_one_concept_after_understanding_or_skip(self):
-        completed = []
-        reply = intake(lesson="learn")
-        for index, concept in enumerate(ORDER):
-            self.assertEqual(reply["concept"], concept)
-            self.assertEqual(reply["completed"], completed)
-            for node, (_, summary, _, _) in REVIEW.items():
-                self.assertEqual(summary in reply["message"], node == concept)
-            self.assertEqual(reply["message"].count("한 문장으로 설명해 주세요."), 1)
-            self.assertTrue(reply["message"].endswith(f"{concept}의 역할을 한 문장으로 설명해 주세요."))
-            self.assertNotIn(reply["check"], reply["message"])
-            advance = "skip" if index in (1, 4) else "understood"
-            reply = intake(lesson="learn", completed=completed, concept=concept, action=advance)
-            completed.append("skipped" if advance == "skip" else "understood")
-        self.assertEqual(reply["step"], "work")
-        self.assertEqual(reply["completed"], completed)
-        self.assertIn("Harvest", reply["message"])
-        self.assertIn("새 업무", reply["message"])
-
-    def test_retry_and_requested_supplement_stay_on_current_concept(self):
-        for index, concept in enumerate(ORDER):
-            question = review_prompt(concept)
-            _, summary, _, hint = REVIEW[concept]
-            completed = ["understood"] * index
-            for action in ("retry", "explain"):
-                reply = intake(lesson="learn", completed=completed, concept=concept, action=action)
-                self.assertEqual(reply["concept"], concept)
-                self.assertEqual(reply["completed"], completed)
-                self.assertTrue(reply["message"].endswith(question))
-                self.assertNotIn(summary, reply["message"])
-                self.assertEqual(hint in reply["message"], action == "explain")
-
-    def test_stale_concept_or_invalid_progress_cannot_advance(self):
-        for extra in ({"concept": "Gate", "action": "skip"},
-                      {"completed": ["understood"], "concept": "Run", "action": "understood"},
-                      {"completed": ["maybe"]}, {"completed": ["skipped"] * 6},
-                      {"concept": "Run", "action": "next"}):
-            with self.subTest(extra=extra), self.assertRaises(ValueError):
-                intake(lesson="learn", **extra)
+    def test_first_question_matches_manual_fallback(self):
+        from pathlib import Path
+        skill = (Path(__file__).parent / "skills/loopforme/SKILL.md").read_text()
+        fallback = skill.split("## 채팅에서 시작하기", 1)[1].split("**어느 단계", 1)[0]
+        for line in intake()["message"].splitlines():
+            if line:
+                self.assertIn("> " + line, fallback)
+        self.assertEqual(intake()["message"].count("?"), 1)
+        for field in ("lesson", "completed", "concept", "action"):
+            self.assertNotIn(field, intake())
 
     def test_selected_quotes_and_confirmation(self):
-        data = dict(lesson="skip", completed=["understood"] * 5, history="yes", task="회의 요약")
+        data = dict(history="yes", task="회의 요약")
         self.assertEqual(intake(**data)["step"], "excerpt")
         data.update(excerpt="나: 회의를 요약해줘\nAI: 목요일 출시\n나: 금요일로 수정",
                     request="회의를 요약해줘", result="목요일 출시", edit="금요일로 수정")
