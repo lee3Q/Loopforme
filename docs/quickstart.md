@@ -4,7 +4,7 @@
 
 ## 첫 3분
 
-1. 배포받은 ZIP을 새 폴더에 풀고, 그 안에서 README가 보이는 폴더를 Codex 또는 Claude Code로 여세요. 도구 하나면 됩니다. GitHub에서 직접 내려받았다면 [설치 안내](../README.md)를 먼저 보세요.
+1. 터미널에서 `git clone https://github.com/lee3Q/Loopforme.git`을 실행하세요. 내려받은 `Loopforme` 폴더를 Codex 또는 Claude Code로 여세요. 터미널에서 사용한다면 `cd Loopforme` 후 도구를 실행하세요. 스킬은 이미 포함되어 있습니다.
 2. Codex 대화창에는 `$loop4me`, Claude Code에는 `/loop4me`를 입력하세요. 목록에 안 보이면 **“이 폴더에서 skills/loop4me/SKILL.md를 읽고 새 실습을 시작해 줘.”** 라고 입력하세요.
 3. 첫 질문 **“다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?”** 에 내 상황대로 답하세요. 없는 기록을 찾느라 시간을 쓰지 않아도 됩니다.
 
