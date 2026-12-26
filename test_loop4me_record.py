@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from skills.loop4me import record
+from skills.loopforme import record
 
 
 class RecordTest(unittest.TestCase):

@@ -5,7 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from skills.loop4me import design
+from skills.loopforme import design
 
 
 class DesignTest(unittest.TestCase):

@@ -8,26 +8,26 @@ from install import CLIENTS, ROOT, install
 
 class InstallTest(unittest.TestCase):
     def test_both_clients_use_the_common_skill(self):
-        source = ROOT / "skills" / "loop4me" / "SKILL.md"
+        source = ROOT / "skills" / "loopforme" / "SKILL.md"
         for client, directory in CLIENTS.items():
             with self.subTest(client=client):
-                entry = ROOT / directory / "skills" / "loop4me" / "SKILL.md"
+                entry = ROOT / directory / "skills" / "loopforme" / "SKILL.md"
                 content = entry.read_text(encoding="utf-8")
-                self.assertIn("name: loop4me", content.split("---")[1])
-                self.assertIn("](../../../skills/loop4me/SKILL.md)", content)
-                self.assertEqual((entry.parent / "../../../skills/loop4me/SKILL.md").resolve(), source)
+                self.assertIn("name: loopforme", content.split("---")[1])
+                self.assertIn("](../../../skills/loopforme/SKILL.md)", content)
+                self.assertEqual((entry.parent / "../../../skills/loopforme/SKILL.md").resolve(), source)
                 self.assertIn("이미", install(client))
                 self.assertEqual(entry.read_text(encoding="utf-8"), content)
 
     def test_legacy_command_never_copies_or_replaces_files(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source = root / "skills" / "loop4me"
+            source = root / "skills" / "loopforme"
             source.mkdir(parents=True)
             for name in ("SKILL.md", "intake.py", "private.json"):
                 (source / name).write_text(name)
             for client, directory in CLIENTS.items():
-                target = root / directory / "skills" / "loop4me"
+                target = root / directory / "skills" / "loopforme"
                 with self.assertRaises(ValueError):
                     install(client, root)
                 self.assertFalse(target.exists())
@@ -37,3 +37,54 @@ class InstallTest(unittest.TestCase):
                     install(client, root)
                 self.assertEqual((target / "SKILL.md").read_text(), "custom")
                 self.assertEqual({p.name for p in target.iterdir()}, {"SKILL.md"})
+
+    def test_user_install_is_portable_and_preserves_changes(self):
+        import os
+        import subprocess
+        import sys
+        import json
+        from unittest.mock import patch
+        from install import install_user
+
+        for client, env in (("codex", "CODEX_HOME"), ("claude", "CLAUDE_CONFIG_DIR")):
+            with self.subTest(client=client), TemporaryDirectory() as tmp:
+                home = Path(tmp) / "설치 경로"
+                work = Path(tmp) / "다른 업무"
+                work.mkdir()
+                with patch.dict(os.environ, {env: str(home)}):
+                    self.assertIn("설치 완료", install_user(client))
+                    target = home / "skills" / "loopforme"
+                    self.assertEqual({p.name for p in target.iterdir()},
+                                     {"SKILL.md"} | {p.name for p in (ROOT / "skills/loopforme").glob("*.py")})
+                    self.assertIn("name: loopforme", (target / "SKILL.md").read_text())
+                    self.assertIn("이미", install_user(client))
+                    result = subprocess.check_output([sys.executable, "-B", target / "intake.py"],
+                                                     cwd=work, text=True, input="{}")
+                    self.assertEqual(json.loads(result)["message"], "다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?")
+                    self.assertEqual(list(work.iterdir()), [])
+                    (target / "SKILL.md").write_text("custom")
+                    with self.assertRaises(ValueError):
+                        install_user(client)
+                    self.assertEqual((target / "SKILL.md").read_text(), "custom")
+
+    def test_project_aliases_keep_pointing_to_canonical_skill(self):
+        for directory in CLIENTS.values():
+            alias = ROOT / directory / "skills/loop4me/SKILL.md"
+            self.assertIn("name: loop4me", alias.read_text())
+            self.assertIn("../../../skills/loopforme/SKILL.md", alias.read_text())
+
+    def test_incomplete_source_does_not_create_a_broken_install(self):
+        import os
+        import shutil
+        from unittest.mock import patch
+        from install import install_user
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "skills/loopforme"
+            shutil.copytree(ROOT / "skills/loopforme", source, ignore=shutil.ignore_patterns("__pycache__"))
+            (source / "agreement.py").unlink()
+            with patch.dict(os.environ, {"CODEX_HOME": str(root / "config")}):
+                with self.assertRaises(ValueError):
+                    install_user("codex", root)
+                self.assertFalse((root / "config").exists())

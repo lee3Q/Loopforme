@@ -5,15 +5,15 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from skills.loop4me.criteria import IDENTITY
-from skills.loop4me.design import design
-from skills.loop4me.edit import edit
-from skills.loop4me.gate import gate
-from skills.loop4me.intake import intake
-from skills.loop4me.lecture_demo import ERROR, simulate
-from skills.loop4me.loop import loop
-from skills.loop4me.progress import progress
-from skills.loop4me.record import save
+from skills.loopforme.criteria import IDENTITY
+from skills.loopforme.design import design
+from skills.loopforme.edit import edit
+from skills.loopforme.gate import gate
+from skills.loopforme.intake import intake
+from skills.loopforme.lecture_demo import ERROR, simulate
+from skills.loopforme.loop import loop
+from skills.loopforme.progress import progress
+from skills.loopforme.record import save
 
 
 class ScenarioTest(unittest.TestCase):

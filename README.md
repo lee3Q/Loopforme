@@ -1,25 +1,41 @@
-# Loopforme · Loop4me 한국어 실습 코치
+# Loopforme · 한국어 실습 코치
 
 30분 강의 뒤 90분 동안 반복 업무 하나를 직접 실행하고 다음에도 쓸 절차와 판단 근거를 남깁니다.
-Codex와 Claude Code의 공통 진입점은 [SKILL.md](skills/loop4me/SKILL.md)입니다.
+Codex와 Claude Code의 공통 진입점은 [SKILL.md](skills/loopforme/SKILL.md)입니다.
 Python 3 표준 라이브러리만 사용하며 Ouroboros 설치나 사전 수강은 필요 없습니다.
 
 **[참가자 빠른 시작](docs/quickstart.md)** · [인쇄용 기록지](docs/Loop4me-workshop.pdf) · [진행자 운영 가이드](docs/facilitator.md) · [전체 실습 예시](docs/scenario.md)
 
 ## 처음이라면
 
-터미널에서 아래 두 줄을 실행하세요. Git이 설치되어 있어야 합니다.
+**1. 설치할 도구의 대화창에 한 줄을 붙여 넣으세요.** Codex나 Claude Code 중 하나면 됩니다.
+
+> https://github.com/lee3Q/Loopforme 설치해 줘
+
+**2. 설치가 끝나면 같은 도구에서 새 대화를 열고 아래 한 단어를 입력하세요.** 평소 일하는 폴더에서 시작해도 됩니다.
+
+> loopforme
+
+“다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?”라는 질문이 나오면 시작된 겁니다. 대화 기록이 없으면 지금 할 일로 시작하세요. 전체 대화 폴더를 넘기지 마세요.
+
+호출이 안 되면 Codex에서 `$loopforme`, Claude Code에서 `/loopforme`를 입력하세요. 스킬이 목록에 없으면 해당 도구를 다시 열어 사용자 설치 여부를 확인하세요.
+
+### 설치 요청을 받은 AI를 위한 안내
+
+저장소 주소와 설치 요청을 받으면 현재 사용 중인 도구의 **사용자 범위**에 [skills/loopforme](skills/loopforme) 전체를 설치합니다. 이 폴더에 SKILL.md와 실행 코드가 함께 있습니다. `.agents`와 `.claude` 안의 파일은 저장소에서만 사용하는 연결용이므로 설치 원본으로 복사하지 마세요.
+
+- **Codex**에서는 기본 skill-installer에 `--repo lee3Q/Loopforme --path skills/loopforme`를 전달합니다. 대상은 `$CODEX_HOME/skills/loopforme`이며 기본값은 `~/.codex/skills/loopforme`입니다. 설치 도구가 없으면 복제한 저장소 루트에서 `python3 install.py codex --user`를 실행합니다.
+- **Claude Code**에서는 저장소를 임시로 복제하고 루트에서 `python3 install.py claude --user`를 실행합니다. 대상은 `$CLAUDE_CONFIG_DIR/skills/loopforme`이며 기본값은 `~/.claude/skills/loopforme`입니다.
+- 설치된 폴더의 `SKILL.md`와 `intake.py`를 확인합니다. 설치본의 `intake.py`에 빈 JSON 객체 `{}`를 표준 입력으로 보내 첫 질문이 출력되는지 확인할 수 있습니다. 기존 설치를 임의로 덮어쓰지 마세요. 설치 후 새 세션에서 `loopforme`를 입력하도록 안내합니다. 사용자 설치가 끝나면 원본 저장소를 열어 둘 필요가 없습니다.
+
+### 이 저장소 안에서만 사용하려면
 
 ```sh
 git clone https://github.com/lee3Q/Loopforme.git
 cd Loopforme
 ```
 
-1. **방금 받은 `Loopforme` 폴더**를 Codex 또는 Claude Code로 여세요. 터미널에서 쓰는 분은 이 폴더에서 `codex` 또는 `claude`를 실행하세요.
-2. Codex 대화창에 **`$loop4me`**, Claude Code 대화창에 **`/loop4me`**를 입력하세요. 두 도구 모두 저장소에 포함된 스킬을 사용합니다. 별도 설치 명령은 없습니다.
-3. “다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?”에 답하세요. 없거나 못 찾으면 오늘 할 일부터 고릅니다. 전체 대화 폴더를 넘기지 마세요.
-
-스킬 목록에 보이지 않으면 이 README가 있는 폴더를 열었는지 확인하고 새 대화를 시작하세요. **“skills/loop4me/SKILL.md를 읽고 새 실습을 시작해 줘.”**라고 입력해도 같은 코치가 시작됩니다.
+이 폴더에서 Codex나 Claude Code를 열면 별도 사용자 설치 없이 실행할 수 있습니다. 이전 프로젝트 호출 이름인 `$loop4me`와 `/loop4me`도 이 폴더에서 지원합니다.
 
 파일 기록과 자동 검사는 Python 3.10 이상을 권장합니다. 코치에게 “python3 --version을 확인해 줘”라고 해도 됩니다. 실행할 수 없으면 설치를 강요하지 않고 대화와 기록지로 진행합니다. 이때 코드 검사와 자동 저장을 했다고 표시하지 않습니다. 파일 권한 검사는 macOS와 Linux 방식입니다.
 
@@ -50,28 +66,28 @@ cd Loopforme
 
 **실행** 시 대화창에 입력하세요.
 
-> $loop4me 새 실습을 시작해 줘.
+> $loopforme 새 실습을 시작해 줘.
 
-**중단 후 재개** 시 같은 프로젝트의 새 Codex 대화에 입력하세요.
+**중단 후 재개** 시 새 Codex 대화에 입력하세요.
 
-> $loop4me ~/loop4me-private/업무1 에서 진행 기록을 확인하고 마지막으로 저장한 지점 다음부터 이어 줘.
+> $loopforme ~/loop4me-private/업무1 에서 진행 기록을 확인하고 마지막으로 저장한 지점 다음부터 이어 줘.
 
 ## Claude Code
 
 **실행** 시 대화창에 입력하세요.
 
-> /loop4me 새 실습을 시작해 줘.
+> /loopforme 새 실습을 시작해 줘.
 
-**중단 후 재개** 시 같은 프로젝트의 새 Claude Code 대화에 입력하세요.
+**중단 후 재개** 시 새 Claude Code 대화에 입력하세요.
 
-> /loop4me ~/loop4me-private/업무1 에서 진행 기록을 확인하고 마지막으로 저장한 지점 다음부터 이어 줘.
+> /loopforme ~/loop4me-private/업무1 에서 진행 기록을 확인하고 마지막으로 저장한 지점 다음부터 이어 줘.
 
 ## 중단할 때와 돌아왔을 때
 
 중단 전 코치에게 저장 성공 여부와 폴더 경로를 확인하세요. 진행 파일에는 완료 위치와 다음 행동이 남습니다.
 저장된 설계와 평가표는 지정한 폴더에서 불러옵니다. 저장하지 않은 자료만 직접 지정해 주세요. 코치가 지정한 폴더에서
 진행 위치를 조회하고 빠진 내용만 하나씩 묻습니다. 저장 기록이 없으면 경로부터 확인하세요.
-스킬 호출이 인식되지 않으면 같은 대화에서 “skills/loop4me/SKILL.md를 읽고 안내에 따라 진행해 줘”라고
+저장소를 직접 연 경우에는 같은 대화에서 “skills/loopforme/SKILL.md를 읽고 안내에 따라 진행해 줘”라고
 요청하고, 재개할 때는 저장 폴더도 함께 알려 주세요.
 
 ## 합성 사례로 판정 확인하기

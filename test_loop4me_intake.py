@@ -3,14 +3,14 @@
 import unittest
 from pathlib import Path
 
-from skills.loop4me.intake import intake
+from skills.loopforme.intake import intake
 
 
 class IntakeTest(unittest.TestCase):
     def test_first_question(self):
         question = "다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?"
         self.assertEqual(intake()["message"], question)
-        skill = Path(__file__).parent / "skills/loop4me/SKILL.md"
+        skill = Path(__file__).parent / "skills/loopforme/SKILL.md"
         self.assertEqual(next(line for line in skill.read_text().splitlines() if "?" in line), question)
 
     def test_selected_quotes_and_confirmation(self):

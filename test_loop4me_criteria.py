@@ -5,9 +5,9 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from skills.loop4me.criteria import assess, validate
+from skills.loopforme.criteria import assess, validate
 
-SKILL = Path(__file__).parent / "skills/loop4me"
+SKILL = Path(__file__).parent / "skills/loopforme"
 
 
 class CriteriaTest(unittest.TestCase):
@@ -133,7 +133,7 @@ class CriteriaTest(unittest.TestCase):
 
     def test_private_packet_only_requested_material_and_rules(self):
         from tempfile import TemporaryDirectory
-        from skills.loop4me.criteria import packet
+        from skills.loopforme.criteria import packet
 
         with TemporaryDirectory() as folder:
             material = {"input": "요청서", "output": "한 결과"}

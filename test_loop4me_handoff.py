@@ -8,11 +8,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import test_loop4me_gate as fixtures
-from skills.loop4me.edit import edit
-from skills.loop4me.gate import gate
-from skills.loop4me.handoff import handoff
-from skills.loop4me.progress import progress
-from skills.loop4me.record import save
+from skills.loopforme.edit import edit
+from skills.loopforme.gate import gate
+from skills.loopforme.handoff import handoff
+from skills.loopforme.progress import progress
+from skills.loopforme.record import save
 
 
 class HandoffTest(unittest.TestCase):
@@ -94,7 +94,7 @@ class HandoffTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 handoff(self.folder, self.data | extra)
         preview = subprocess.check_output(
-            [sys.executable, "-B", "skills/loop4me/handoff.py", self.folder],
+            [sys.executable, "-B", "skills/loopforme/handoff.py", self.folder],
             input=json.dumps(dict(self.data, confirmed=False)), text=True)
         self.assertIn("보류", json.loads(preview)["preview"])
         self.assertFalse((self.folder / "loop4me-share.txt").exists())
@@ -118,7 +118,7 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(page, share.read_text())
 
     def test_retention_combinations(self):
-        skill = Path("skills/loop4me/SKILL.md")
+        skill = Path("skills/loopforme/SKILL.md")
         original = skill.read_bytes()
         files = {"share": "loop4me-share.txt", "private": "loop4me-private/replay.json",
                  "feedback": "loop4me-private/feedback.json"}

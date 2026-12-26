@@ -1,6 +1,6 @@
 import unittest
 
-from skills.loop4me.lecture_demo import BEFORE, CORRECTION, ERROR, PROTECTED, simulate
+from skills.loopforme.lecture_demo import BEFORE, CORRECTION, ERROR, PROTECTED, simulate
 
 
 class LectureDemoTest(unittest.TestCase):

@@ -4,13 +4,13 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from practice_fixture import agreement, confirm_design, mock_plan
-from skills.loop4me.design import design
-from skills.loop4me.edit import edit, apply_change
-from skills.loop4me.gate import gate
-from skills.loop4me.handoff import summary
-from skills.loop4me.loop import loop
-from skills.loop4me.progress import progress
-from skills.loop4me.record import save
+from skills.loopforme.design import design
+from skills.loopforme.edit import edit, apply_change
+from skills.loopforme.gate import gate
+from skills.loopforme.handoff import summary
+from skills.loopforme.loop import loop
+from skills.loopforme.progress import progress
+from skills.loopforme.record import save
 
 
 class Boundaries(unittest.TestCase):

@@ -6,10 +6,10 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from skills.loop4me.edit import edit
-from skills.loop4me.gate import gate
-from skills.loop4me.progress import progress
-from skills.loop4me.record import save
+from skills.loopforme.edit import edit
+from skills.loopforme.gate import gate
+from skills.loopforme.progress import progress
+from skills.loopforme.record import save
 
 
 class GateFixture:
@@ -100,7 +100,7 @@ class GateTest(GateFixture, unittest.TestCase):
 
     def test_resume_and_provisional(self):
         self.open_case()
-        script = Path(__file__).parent / "skills/loop4me/gate.py"
+        script = Path(__file__).parent / "skills/loopforme/gate.py"
         state = json.loads(subprocess.check_output(
             [sys.executable, "-B", script, self.folder], input="{}", text=True))
         self.assertEqual((state["next"], state["C"]), ("C", "미실행"))
@@ -198,8 +198,8 @@ class GateTest(GateFixture, unittest.TestCase):
         self.assertEqual(result["adopted"], result["original"])
 
     def test_design_change_blocks_old_verdict(self):
-        from skills.loop4me.design import design
-        from skills.loop4me.loop import QUESTIONS, loop
+        from skills.loopforme.design import design
+        from skills.loopforme.loop import QUESTIONS, loop
         from practice_fixture import mock_decisions
 
         def confirm(version):
