@@ -55,7 +55,7 @@ class InstallTest(unittest.TestCase):
                     self.assertIn("설치 완료", install_user(client))
                     target = home / "skills" / "loopforme"
                     self.assertEqual({p.name for p in target.iterdir()},
-                                     {"SKILL.md"} | {p.name for p in (ROOT/"skills/loopforme").glob("*.py")})
+                                     {"SKILL.md"} | {p.name for p in (ROOT / "skills/loopforme").glob("*.py")})
                     self.assertIn("name: loopforme", (target / "SKILL.md").read_text())
                     self.assertIn("이미", install_user(client))
                     result = subprocess.check_output([sys.executable, "-B", target / "intake.py"],
@@ -72,3 +72,19 @@ class InstallTest(unittest.TestCase):
             alias = ROOT / directory / "skills/loop4me/SKILL.md"
             self.assertIn("name: loop4me", alias.read_text())
             self.assertIn("../../../skills/loopforme/SKILL.md", alias.read_text())
+
+    def test_incomplete_source_does_not_create_a_broken_install(self):
+        import os
+        import shutil
+        from unittest.mock import patch
+        from install import install_user
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "skills/loopforme"
+            shutil.copytree(ROOT / "skills/loopforme", source, ignore=shutil.ignore_patterns("__pycache__"))
+            (source / "agreement.py").unlink()
+            with patch.dict(os.environ, {"CODEX_HOME": str(root / "config")}):
+                with self.assertRaises(ValueError):
+                    install_user("codex", root)
+                self.assertFalse((root / "config").exists())

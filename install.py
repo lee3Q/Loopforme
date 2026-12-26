@@ -1,12 +1,14 @@
 """프로젝트 진입점을 확인하거나 --user로 현재 사용자에게 Loopforme를 설치한다."""
 import argparse
 import os
-from tempfile import TemporaryDirectory
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
 CLIENTS = {"codex": ".agents", "claude": ".claude"}
+MODULES = ("agreement", "build_checks", "check_text", "criteria", "design", "edit", "gate",
+           "handoff", "intake", "lecture_demo", "lesson", "loop", "progress", "record")
 
 
 def install(client, root=ROOT):
@@ -30,9 +32,8 @@ def install_user(client, root=ROOT):
     if not home.is_absolute():
         raise ValueError(f"{config}에는 절대 경로를 지정하세요.")
     source = root / "skills" / "loopforme"
-    files = [source / "SKILL.md", *sorted(source.glob("*.py"))]
+    files = [source / "SKILL.md", *(source / f"{name}.py" for name in MODULES)]
     if (source.is_symlink() or not all(f.is_file() and not f.is_symlink() for f in files)
-            or not {"intake.py", "lesson.py", "loop.py", "gate.py"} <= {f.name for f in files}
             or not files[0].read_text(encoding="utf-8").startswith("---\nname: loopforme\n")):
         raise ValueError("skills/loopforme의 원본 파일을 확인하세요.")
     target = home / "skills" / "loopforme"
