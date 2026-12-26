@@ -1,9 +1,9 @@
-<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신청 링크를 다 빼면 될까요? · Loop4Me</title>
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신청 링크를 다 빼면 될까요? · Loopforme</title>
 <style>
 *{box-sizing:border-box}body{background:#fff;color:#111;font:clamp(20px,min(2vw,3.4vh),40px)/1.45 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;margin:0}main{margin:auto;width:89vw;max-width:1800px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:2.5vh 0}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:1vw;flex-wrap:wrap}header{font-weight:700;font-size:.87em}header span{font-weight:400;color:#525652;font-size:.88em}h1{font-size:clamp(36px,min(4.1vw,7.4vh),85px);letter-spacing:-.045em;line-height:1.2;margin:2vh 0 1.7vh}#lead{margin:0 0 2vh;font-size:1.07em}table{width:100%;border-collapse:collapse;border-top:3px solid #111;border-bottom:3px solid #111;table-layout:fixed}th,td{text-align:left;padding:1.25vh 1%;border-bottom:1px solid #989898}th{font-size:.84em;color:#424742;font-weight:500}td:first-child,th:first-child{padding-left:0;width:29%}td:nth-child(2),th:nth-child(2){width:24%}td:nth-child(3),th:nth-child(3){width:27%}td:last-child,th:last-child{width:20%;text-align:right}td:last-child{font-weight:700}tr:last-child td{border:0}td.waiting{color:#747474;font-weight:400}.fail{color:#b72913}.good{color:#116238}.end{font-size:1.15em;font-weight:700;margin:2.3vh 0;min-height:1.5em}button{font:inherit;background:#fff;color:#111;border:1.8px solid #666;border-radius:6px;padding:.35em .85em;cursor:pointer}button:hover{border-color:#000;background:#eee}button.primary{border-color:#111;background:#111;color:white;font-weight:700}button.primary:hover{background:#333}button:focus-visible{outline:4px solid #2e98cf}footer{font-size:.69em;color:#505550;margin-top:2.1vh}footer button,header button{padding:.28em .62em;color:#333}footer div{display:flex;gap:12px}dialog{width:min(1000px,92vw);max-height:88dvh;border:0;padding:2.5vw;overflow:auto}dialog::backdrop{background:#0009}dialog h2{line-height:1.2;font-size:1.35em;margin:.3em 0}pre{font:clamp(16px,1.4vw,24px)/1.6 "Apple SD Gothic Neo",sans-serif;white-space:pre-wrap;margin:0}.row{font-size:.84em;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;padding-bottom:16px;margin-bottom:20px}#buttons{display:flex;gap:12px;flex-wrap:wrap}.mini{font-size:.81em}
 @media(max-width:800px){body{font-size:17px}main{width:92vw}header span{display:none}h1{font-size:30px}td,th{font-size:.91em}td{padding:12px 3px}footer{font-size:14px;gap:14px}footer button{font-size:14px}#buttons{gap:7px}#buttons button{font-size:17px}dialog{padding:24px}tr td:last-child{font-size:.87em}}
 </style></head>
-<body><main><header><div>Loop4Me　<span>OOO Seed 1기　·　공지 실습</span></div><button class="mini" id="full">전체 화면</button></header>
+<body><main><header><div>Loopforme　<span>OOO Seed 1기　·　공지 실습</span></div><button class="mini" id="full">전체 화면</button></header>
 <h1 id="title"></h1><p id="lead"></p>
 <table><thead><tr><th>수신자와 장소</th><th>평소 방식</th><th id="candidate">수정안</th><th>검사 결과</th></tr></thead><tbody id="body"></tbody></table>
 <div class="end" id="question" aria-live="polite"></div>
@@ -37,7 +37,7 @@ if(step===0){button('모든 링크 삭제',()=>go(1,0));button('수신자 먼저
 if(step===1)button('모집 공지도 확인하기',()=>go(2));
 if(step===2)button(choice?'새 공지로 시험하기':'채택 여부 확인하기',()=>go(3));
 if(step===3)button(choice?'다른 규칙으로 비교하기':'수신자부터 확인해 보기',()=>go(1,choice?0:1));
-$('back').disabled=!historyList.length;document.title='Loop4Me · '+title;
+$('back').disabled=!historyList.length;document.title='Loopforme · '+title;
 }
 $('restart').onclick=()=>{step=0;choice=0;historyList=[];draw()};
 $('back').onclick=()=>{if(historyList.length){[step,choice]=historyList.pop();draw()}};

@@ -64,15 +64,21 @@ class InstallTest(unittest.TestCase):
                     self.assertEqual(json.loads(result), {"step": "onboarding", "message": WELCOME})
                     self.assertEqual(list(work.iterdir()), [])
                     (target / "SKILL.md").write_text("custom")
-                    with self.assertRaises(ValueError):
-                        install_user(client)
-                    self.assertEqual((target / "SKILL.md").read_text(), "custom")
+                    (target / "memo.txt").write_text("개인 메모")
+                    alias = target.with_name("loop4me")
+                    alias.mkdir()
+                    (alias / "custom.txt").write_text("별칭 수정")
+                    self.assertIn("백업", install_user(client))
+                    backups = home / "loopforme-backups"
+                    self.assertEqual(next(backups.glob("*/loopforme/SKILL.md")).read_text(), "custom")
+                    self.assertEqual(next(backups.glob("*/loopforme/memo.txt")).read_text(), "개인 메모")
+                    self.assertEqual(next(backups.glob("*/loop4me/custom.txt")).read_text(), "별칭 수정")
+                    self.assertFalse(alias.exists())
+                    self.assertIn("이미", install_user(client))
 
-    def test_project_aliases_keep_pointing_to_canonical_skill(self):
+    def test_projects_have_one_command(self):
         for directory in CLIENTS.values():
-            alias = ROOT / directory / "skills/loop4me/SKILL.md"
-            self.assertIn("name: loop4me", alias.read_text())
-            self.assertIn("../../../skills/loopforme/SKILL.md", alias.read_text())
+            self.assertEqual({p.name for p in (ROOT / directory / "skills").iterdir()}, {"loopforme"})
 
     def test_incomplete_source_does_not_create_a_broken_install(self):
         import os

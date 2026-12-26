@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import test_loop4me_gate as fixtures
+import test_loopforme_gate as fixtures
 from skills.loopforme.edit import edit
 from skills.loopforme.gate import gate
 from skills.loopforme.handoff import handoff

@@ -1,4 +1,4 @@
-# Loop4Me · 내 일로 루프 한 바퀴
+# Loopforme · 내 일로 루프 한 바퀴
 
 OOO Seed 1기에서 쓰는 90분 실습입니다. 지난주에 두 번 고쳐 준 일 하나를 가져오세요. 평소 방식으로 한 건을 처리하고 어디를 바꿀지, 내일도 그 방법을 쓸지 직접 결정합니다.
 
@@ -9,7 +9,7 @@ OOO Seed 1기에서 쓰는 90분 실습입니다. 지난주에 두 번 고쳐 �
 **1.** 아래 문장을 평소 쓰는 Codex나 Claude Code 대화창에 붙여 넣으세요.
 
 ```text
-https://github.com/lee3Q/Loopforme 에 있는 Loop4Me 스킬을 지금 쓰는 도구에 개인용으로 설치해 줘. 기존 설치는 덮어쓰지 말고, 설치를 확인한 뒤 새 대화에서 쓸 명령을 알려 줘.
+https://github.com/lee3Q/Loopforme 의 최신 main에서 install.py를 사용해 지금 쓰는 도구에 Loopforme를 개인용으로 설치하거나 업데이트해 줘. 기존 파일은 백업하고, 다른 업무 폴더에서 설치된 스킬의 첫 화면을 확인한 뒤 새 대화에서 쓸 명령을 알려 줘.
 ```
 
 **2.** 설치가 끝나면 **새 대화**에 사용하는 도구의 명령을 하나만 입력하세요.
@@ -22,9 +22,7 @@ https://github.com/lee3Q/Loopforme 에 있는 Loop4Me 스킬을 지금 쓰는 �
 
 > $loopforme 회의에서 제안만 한 걸 AI가 결정 사항으로 적어요. 지난주에도 제가 고쳤어요.
 
-막히면 “방법 두 개만 보여 주세요”라고 하세요. 명령이 안 보이면 도구를 다시 여세요. 기존 설치와 충돌하면 지우지 말고 [참가자 ZIP](https://github.com/lee3Q/Loopforme/raw/refs/heads/main/dist/Loop4Me.zip)을 풀어 `README.md`, `skills`, `install.py`가 보이는 폴더를 여세요. [프로젝트로 여는 방법](docs/quickstart.md)을 따르거나 이 폴더의 새 대화에 아래 문장을 넣으세요.
-
-> 지금 연 폴더의 skills/loopforme/SKILL.md를 읽고 그 현장판으로 실습을 시작해 줘. 질문은 한 번에 하나만 해 줘.
+막히면 “방법 두 개만 보여 주세요”라고 하세요. 명령이 안 보이면 도구를 다시 여세요. 문제가 계속되면 [참가자 안내](docs/quickstart.md)를 확인하세요.
 
 실명·고객 자료·비밀값을 가리세요. 업무 자료를 도구에 입력할 수 없을 때는 가상의 예를 씁니다. 코치는 실제 메일을 보내거나 개인 기록을 이 저장소에 올리지 않습니다.
 
@@ -48,7 +46,7 @@ https://github.com/lee3Q/Loopforme 에 있는 Loop4Me 스킬을 지금 쓰는 �
 
 ## 저장소로 시작하거나 개인 설치하기
 
-이미 복제했다면 저장소 루트에서 위와 똑같이 시작합니다. 이 폴더에서는 `$loop4me`와 `/loop4me`도 쓸 수 있습니다. Python 3.10 이상을 권장합니다. Python을 쓸 수 없으면 대화와 기록지로 진행하고 검사하지 못한 항목을 표시합니다. Ouroboros 설치는 필요 없습니다.
+이미 복제했다면 저장소 루트에서 위와 똑같이 시작합니다. Python 3.10 이상을 권장합니다. Python을 쓸 수 없으면 대화와 기록지로 진행하고 검사하지 못한 항목을 표시합니다. Ouroboros 설치는 필요 없습니다.
 
 ```sh
 git clone https://github.com/lee3Q/Loopforme.git
@@ -62,7 +60,7 @@ cd Loopforme
 | Codex | `python3 -B install.py codex --user` | `$loopforme` |
 | Claude Code | `python3 -B install.py claude --user` | `/loopforme` |
 
-설치할 때는 [skills/loopforme](skills/loopforme) 전체를 사용합니다. `.agents`와 `.claude`는 이 프로젝트에서만 쓰는 연결 파일입니다. 기존 설치와 내용이 다르면 중단하고, 기존 파일을 보존한 채 위의 폴더 열기 방식으로 진행하세요.
+설치할 때는 [skills/loopforme](skills/loopforme) 전체를 사용합니다. `.agents`와 `.claude`는 이 프로젝트에서만 쓰는 연결 파일입니다. 업데이트 시 기존 설치 폴더 전체를 백업하고 위치를 알려 줍니다. 같은 버전은 그대로 사용합니다.
 
 ## 진행자와 개발자
 
@@ -78,7 +76,7 @@ python3 -B skills/loopforme/field.py --demo
 
 [현장판 검증과 재현 방법](docs/verification.md) · [이전 버전 실행 기록](evidence/tests.txt)
 
-저장소 루트에서 `python3 -B -m unittest test_loop4me_scenarios -v`로 아래 여섯 사례를 재현합니다.
+저장소 루트에서 `python3 -B -m unittest test_loopforme_scenarios -v`로 아래 여섯 사례를 재현합니다.
 전체 검사는 `python3 -B -m unittest discover`로 실행합니다.
 
 | 합성 사례 | 예상 판정 | 로컬 실행에서 확인한 결과 |

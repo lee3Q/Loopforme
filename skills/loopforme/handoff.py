@@ -87,7 +87,7 @@ def handoff(folder, data):
     if candidate != "없음":
         candidate = summary(candidate, runs)
     public["다음 업무에 재사용할 후보"] = candidate
-    page = "Loop4me 실습 요약\n\n이번 과제에서 해결한 것과 남은 판단\n" + "".join(
+    page = "Loopforme 실습 요약\n\n이번 과제에서 해결한 것과 남은 판단\n" + "".join(
         f"{key}  {public[key]}\n" for key in order if key in public)
     page += f"\n다음 업무에 재사용할 후보 (미검증)  {candidate}\n"
     page += "새 업무에서 별도로 검증합니다. 이번 사례로 공통 스킬을 변경하지 않습니다.\n"

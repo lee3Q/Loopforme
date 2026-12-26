@@ -3,7 +3,7 @@ import argparse
 import os
 import shutil
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 
 ROOT = Path(__file__).resolve().parent
 CLIENTS = {"codex": ".agents", "claude": ".claude"}
@@ -37,24 +37,50 @@ def install_user(client, root=ROOT):
             or not files[0].read_text(encoding="utf-8").startswith("---\nname: loopforme\n")):
         raise ValueError("skills/loopforme의 원본 파일을 확인하세요.")
     target = home / "skills" / "loopforme"
-    if target.is_symlink():
-        raise ValueError(f"기존 링크를 보존했습니다. {target}")
-    if target.exists():
-        if not all((target / f.name).is_file() and not (target / f.name).is_symlink()
-                   and (target / f.name).read_bytes() == f.read_bytes() for f in files):
-            raise ValueError(f"기존 설치와 내용이 달라 덮어쓰지 않았습니다. {target}")
-        status = "같은 버전이 이미 설치되어 있습니다."
-    else:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(dir=target.parent) as temp:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lock = home / ".loopforme-install-lock"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        raise ValueError(f"다른 설치가 진행 중인지 확인하세요. 중단된 설치라면 빈 잠금 폴더를 제거하고 재시도하세요. {lock}")
+    try:
+        current = target.is_dir() and not target.is_symlink() and all(
+            (target / f.name).is_file() and not (target / f.name).is_symlink()
+            and (target / f.name).read_bytes() == f.read_bytes() for f in files)
+        previous = [target.with_name("loop4me")]
+        if client == "codex" and home.resolve() == (Path.home() / ".codex").resolve():
+            agents = Path.home() / ".agents" / "skills"
+            if agents.resolve() != target.parent.resolve():
+                previous.extend(agents / name for name in ("loopforme", "loop4me"))
+        if not current:
+            previous.append(target)
+        moved = []
+        with TemporaryDirectory(dir=home) as temp:
             staged = Path(temp) / "loopforme"
-            staged.mkdir(mode=0o700)
-            for f in files:
-                shutil.copyfile(f, staged / f.name)
-            staged.rename(target)
-        status = "사용자 설치 완료."
-    command = "$loopforme" if client == "codex" else "/loopforme"
-    return f"{status} {target}\n새 세션에서 loopforme를 입력하세요. 명시적 호출은 {command}입니다."
+            if not current:
+                staged.mkdir(mode=0o700)
+                for f in files:
+                    shutil.copyfile(f, staged / f.name)
+            try:
+                for old in previous:
+                    if old.exists() or old.is_symlink():
+                        backups = old.parent.parent / "loopforme-backups"
+                        backups.mkdir(mode=0o700, exist_ok=True)
+                        saved = Path(mkdtemp(dir=backups)) / old.name
+                        old.rename(saved)
+                        moved.append((old, saved))
+                if not current:
+                    staged.rename(target)
+            except OSError:
+                for old, saved in reversed(moved):
+                    saved.rename(old)
+                raise
+        status = "같은 버전이 이미 설치되어 있습니다." if current else "사용자 설치 완료."
+        backups = "".join(f"\n백업: {saved} (기존 위치: {old})" for old, saved in moved)
+        command = "$loopforme" if client == "codex" else "/loopforme"
+        return f"{status} {target}{backups}\n새 대화에서 {command}를 입력하세요."
+    finally:
+        lock.rmdir()
 
 
 if __name__ == "__main__":
