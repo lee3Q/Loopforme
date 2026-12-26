@@ -44,7 +44,10 @@ def participant_choice(value):
     text = re.sub(r"^(그냥|다|전부|모두|나머지[는도]?)", "", text)
     return known(text) and not re.fullmatch(
         r"(네|예|응|좋아(요)?|동의(합니다)?|확정(합니다)?|그대로|모르겠(어|어요|습니다)|"
-        r"미정|아무거나|아까말한대로|ok|yes|[①②12](번)?|"
+        r"미정|아무거나|아까말한대로|ok|yes|[①②12](번)?(이요|요|으로|할게요)?|"
+        r"(잘|아직|진짜)?(모르겠(어|어요|습니다)|몰라요|안떠올라요|생각이안나요)|"
+        r"(힌트|보기|선택지|예시|도움)(를|가)?(좀)?(줘|주세요|보여줘|필요해요|부탁해요|부탁드려요)?|"
+        r"같이생각해(줘|주세요)|"
         r"((ai|코치|너)(가|한테|에게)?|네가|니가)?"
         r"(다|전부|모두)?(알아서|마음대로|대신|직접|추천대로|제안대로)?"
         r"(정해|결정해|설계해|선택해|해|맡길게|알아서|하세요)(줘|주세요|요|줘요|줄래|줄래요)?)", text)
@@ -55,19 +58,51 @@ def valid_decisions(choices):
             and all(participant_choice(value) for value in choices.values()))
 
 
-def render(base, revision, answers, decisions):
+INVITATION = "떠오르는 게 없으면 ‘모르겠어요’라고 하셔도 돼요. 같이 두 가지 방법을 살펴볼게요."
+
+
+def check_hint(hint, decisions):
+    if not isinstance(hint, dict) or hint.keys() not in ({"node", "options"}, {"node", "options", "pick"}):
+        raise ValueError("선택지 형식을 확인하세요.")
+    node, options = hint["node"], hint["options"]
+    missing = next((key for key in DECISIONS if key not in decisions), None)
+    if not missing or node != missing:
+        raise ValueError("아직 결정하지 않은 단계에만 힌트를 쓸 수 있습니다.")
+    if (not isinstance(options, list) or len(options) != 2
+            or not all(participant_choice(item) for item in options)
+            or len({item.strip() for item in options}) != 2):
+        raise ValueError("업무에 맞는 두 가지 다른 방법을 제시하세요.")
+    if "pick" in hint and (type(hint["pick"]) is not int or hint["pick"] not in (1, 2)):
+        raise ValueError("보기에 있는 번호를 골라 주세요.")
+
+
+def show_hint(hint):
+    if "pick" in hint:
+        chosen = hint["options"][hint["pick"] - 1]
+        return f"‘{chosen}’을 고르셨어요. 이번 업무에 이 방법을 쓸까요? 바꿔도 괜찮아요."
+    first, second = hint["options"]
+    return (f"① {first}\n② {second}\n어느 쪽이 더 편하세요? "
+            "번호만 말해도 되고, 두 방법을 섞거나 다른 예를 요청해도 돼요.")
+
+
+def render(base, revision, answers, decisions, assisted):
     lines = [f"실행 설계서 {revision} · 기준 v{base['version']}",
              "문제 · " + base["problem"], "이상적인 결과 · " + base["ideal"]]
     lines.extend(f"기준 {name} · {item['check']}" for name, item in base["rules"].items())
     lines.extend(f"{label} · {answers[key]}" for key, (label, _) in QUESTIONS.items())
-    lines.extend(f"참가자가 정한 {node} · {decisions[node]}" for node in DECISIONS if node in decisions)
+    for node in DECISIONS:
+        if node in decisions:
+            origin = "AI 제안 · 참가자 채택" if node in assisted else "참가자가 정한"
+            lines.append(f"{origin} {node} · {decisions[node]}")
     sheet = "\n".join(lines)
     prompt = f"""아래 합의로 업무를 한 바퀴 진행하세요. 새 입력은 참가자가 지정한 것만 사용하고
 빠진 정보만 한 번에 하나씩 물으세요. 전체 세션 탐색, 발송, 업로드, 원본 변경과 자동 제출은 금지합니다.
 {sheet}
 
 새 실습이면 기존 대화를 써도 다섯 단계를 짧게 소개하세요. 과거 기록은 이번 실행의 증거로 쓰지 마세요.
-Judge의 검사법, Edit의 허용 범위, Gate의 채택 조건은 참가자에게 하나씩 듣고, 위임하면 그 자리에서 기다리세요.
+Judge의 검사법, Edit의 허용 범위, Gate의 채택 조건은 참가자에게 하나씩 들으세요.
+방법이 안 떠오르면 모른다고 해도 됩니다. 업무에 맞는 보기 두 개를 제시하고 고른 내용을 확인받으세요.
+도움을 받아 정한 부분은 AI 제안과 참가자 채택을 구분해 적으세요.
 1. 기준과 실행 구조를 다시 확인받은 뒤 연습 A를 기존 방식으로 실행하세요. 최종 사례 C는 참가자가 따로 보관합니다.
 2. Trace 위치에서 실제 확인한 사건과 누락을 구분해 기록하세요. 원인 가설은 따로 두세요.
 3. Judge 목표와 제약에 따라 각 기준의 증거를 제시하세요. 결과에 맞춰 기준을 낮추지 마세요.
@@ -91,6 +126,8 @@ def loop(folder, data):
     index = 0
     answers = {}
     decisions = {}
+    assisted = []
+    hint = None
     legacy = False
     confirmed = False
     while True:
@@ -112,6 +149,15 @@ def loop(folder, data):
         if not valid_decisions(decisions) or (
                 confirmed and not legacy and decisions.keys() != DECISIONS.keys()):
             raise ValueError("참가자의 세 가지 설계 결정을 다시 확인하세요.")
+        assisted = saved.get("assisted", [])
+        hint = saved.get("hint")
+        if (not isinstance(assisted, list) or any(not isinstance(k, str) or k not in decisions
+                                                 for k in assisted)):
+            raise ValueError("저장된 선택의 출처를 확인하세요.")
+        if hint is not None:
+            check_hint(hint, decisions)
+            if confirmed:
+                raise ValueError("확정본에 미결정 보기가 있습니다.")
         if saved["revision"] != revision or answers.keys() - QUESTIONS.keys() or not all(
                 known(value) for value in answers.values()):
             raise ValueError("저장된 실행 설계를 확인하세요.")
@@ -121,7 +167,25 @@ def loop(folder, data):
     if data:
         if data.get("revision") != revision:
             raise ValueError("최신 기준과 실행 설계를 다시 확인하세요.")
-        if data.keys() - {"revision"} in ({"answers"}, {"decisions"}, {"answers", "decisions"}):
+        if data.keys() == {"revision", "hint"}:
+            hint = data["hint"]
+            check_hint(hint, decisions)
+            if "pick" in hint or confirmed:
+                raise ValueError("먼저 두 가지 보기를 제시하세요.")
+        elif hint is not None:
+            if data.keys() == {"revision", "pick"}:
+                hint["pick"] = data["pick"]
+                check_hint(hint, decisions)
+            elif data.keys() == {"revision", "adopt_hint"} and type(data["adopt_hint"]) is bool:
+                if data["adopt_hint"]:
+                    if "pick" not in hint:
+                        raise ValueError("먼저 제안 중 하나를 선택하세요.")
+                    decisions[hint["node"]] = hint["options"][hint["pick"] - 1]
+                    assisted.append(hint["node"])
+                hint = None
+            else:
+                raise ValueError("열린 보기를 선택하거나 닫은 뒤 계속하세요.")
+        elif data.keys() - {"revision"} in ({"answers"}, {"decisions"}, {"answers", "decisions"}):
             update = data.get("answers", {})
             choices = data.get("decisions", {})
             if not valid_decisions(choices) or not (update or choices):
@@ -131,10 +195,13 @@ def loop(folder, data):
                     or any(not participant_choice(update[key]) for keys, _ in DECISIONS.values()
                            for key in keys if key in update)):
                 raise ValueError("확인한 실행 설계 항목만 입력하세요.")
+            assisted = [node for node in assisted
+                        if node not in choices or choices[node] == decisions[node]]
             for node, (keys, _) in DECISIONS.items():
                 if any(k in answers and k in update and answers[k] != update[k] for k in keys):
                     decisions.pop(node, None)
             decisions.update(choices)
+            assisted = [node for node in assisted if node in decisions]
             legacy = False
             answers.update(update)
             confirmed = False
@@ -149,16 +216,23 @@ def loop(folder, data):
     result = dict(revision=revision, answers=answers, confirmed=confirmed, can_execute=False)
     if not legacy:
         result["decisions"] = decisions
+    if assisted:
+        result["assisted"] = assisted
+    if hint is not None:
+        result.update(hint=hint, step=hint["node"], message=show_hint(hint))
+        if data:
+            write_new(path, result)
+        return result
     for key, (_, question) in QUESTIONS.items():
         node = next((name for name, (keys, _) in DECISIONS.items() if key == keys[0]), None)
         if node and node not in decisions and not legacy:
-            result.update(step=node, message=DECISIONS[node][1])
+            result.update(step=node, message=DECISIONS[node][1] + " " + INVITATION)
             break
         if key not in answers:
             result.update(step=key, message=question)
             break
     else:
-        outputs = render(base, revision, answers, decisions)
+        outputs = render(base, revision, answers, decisions, assisted)
         if confirmed:
             result.update(outputs, step="ready", can_execute=True,
                           message=outputs["sheet"] + "\n\n재실행 지시문\n" + outputs["prompt"])
