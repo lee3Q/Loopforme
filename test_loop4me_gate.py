@@ -200,10 +200,12 @@ class GateTest(GateFixture, unittest.TestCase):
     def test_design_change_blocks_old_verdict(self):
         from skills.loop4me.design import design
         from skills.loop4me.loop import QUESTIONS, loop
+        from practice_fixture import mock_decisions
 
         def confirm(version):
             design(self.folder, dict(version=version, confirm=True))
-            loop(self.folder, dict(revision=f"v{version}-0", answers={k: k for k in QUESTIONS}))
+            loop(self.folder, dict(revision=f"v{version}-0", answers={k: k for k in QUESTIONS},
+                                   decisions=mock_decisions()))
             loop(self.folder, dict(revision=f"v{version}-1", confirm=True))
 
         self.open_case()

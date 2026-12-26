@@ -46,7 +46,9 @@ class ScenarioTest(unittest.TestCase):
                        constraints="수치 보존", permission="답변 양식 수정", budget="한 칸",
                        adopt="출처와 수치 모두 일치", reject="수치 오류", hold="발췌 없음",
                        stop="한 번 비교 후 종료")
-        review = loop(self.folder, dict(revision="v1-0", answers=answers))
+        decisions = dict(Judge="쪽수와 수치를 발췌와 대조한다",
+                         Edit="답변 양식에 한 칸만 넣는다", Gate="쪽수와 수치가 모두 일치해야 채택한다")
+        review = loop(self.folder, dict(revision="v1-0", answers=answers, decisions=decisions))
         self.assertFalse(review["can_execute"])
         loop(self.folder, dict(revision=review["revision"], confirm=True))
         for read in (design, loop):

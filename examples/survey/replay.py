@@ -59,7 +59,9 @@ def replay(folder):
                    events="실제 읽은 쪽과 수치", goal="응답률 누락 해소", constraints="추측 금지",
                    permission="읽을 범위", budget="한 가지 수정", adopt="B와 C 모두 통과",
                    reject="근거 없는 비율", hold="판단 증거 누락", stop="별도 사례 한 번까지")
-    loop.loop(folder, dict(revision="v1-0", answers=answers))
+    decisions = dict(Judge="응답 수와 초대 인원을 원문 쪽수와 대조한다",
+                     Edit="읽을 쪽 범위만 바꾼다", Gate="추측 없이 두 사례에서 수치가 맞아야 쓴다")
+    loop.loop(folder, dict(revision="v1-0", answers=answers, decisions=decisions))
     if not loop.loop(folder, dict(revision="v1-1", confirm=True))["can_execute"]:
         raise RuntimeError("설계 미확정")
     if criteria.validate(PLAN):

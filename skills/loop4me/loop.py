@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,22 +28,52 @@ QUESTIONS = {
 }
 
 
-def render(base, revision, answers):
+# 실행 구조 12개 항목과 별도로, 참가자가 직접 내린 결정을 보관한다.
+DECISIONS = {
+    "Judge": (("goal", "constraints"), "원하는 결과인지 무엇을 보고 어떻게 확인하시겠어요?"),
+    "Edit": (("permission", "budget"), "한 곳만 손댄다면 어디까지 바꾸도록 허용하시겠어요?"),
+    "Gate": (("adopt", "reject", "hold", "stop"), "어떤 결과가 나오면 다음에도 바꾼 방법을 쓰시겠어요?"),
+}
+
+
+def participant_choice(value):
+    """형식과 명백한 위임만 검사한다. 실제 발언과 일치하는지는 코치가 대조한다."""
+    if not known(value):
+        return False
+    text = re.sub(r"[\s.,!?~…]+", "", value).lower()
+    text = re.sub(r"^(그냥|다|전부|모두|나머지[는도]?)", "", text)
+    return known(text) and not re.fullmatch(
+        r"(네|예|응|좋아(요)?|동의(합니다)?|확정(합니다)?|그대로|모르겠(어|어요|습니다)|"
+        r"미정|아무거나|아까말한대로|ok|yes|[①②12](번)?|"
+        r"((ai|코치|너)(가|한테|에게)?|네가|니가)?"
+        r"(다|전부|모두)?(알아서|마음대로|대신|직접|추천대로|제안대로)?"
+        r"(정해|결정해|설계해|선택해|해|맡길게|알아서|하세요)(줘|주세요|요|줘요|줄래|줄래요)?)", text)
+
+
+def valid_decisions(choices):
+    return (isinstance(choices, dict) and not choices.keys() - DECISIONS.keys()
+            and all(participant_choice(value) for value in choices.values()))
+
+
+def render(base, revision, answers, decisions):
     lines = [f"실행 설계서 {revision} · 기준 v{base['version']}",
              "문제 · " + base["problem"], "이상적인 결과 · " + base["ideal"]]
     lines.extend(f"기준 {name} · {item['check']}" for name, item in base["rules"].items())
     lines.extend(f"{label} · {answers[key]}" for key, (label, _) in QUESTIONS.items())
+    lines.extend(f"참가자가 정한 {node} · {decisions[node]}" for node in DECISIONS if node in decisions)
     sheet = "\n".join(lines)
     prompt = f"""아래 합의로 업무를 한 바퀴 진행하세요. 새 입력은 참가자가 지정한 것만 사용하고
 빠진 정보만 한 번에 하나씩 물으세요. 전체 세션 탐색, 발송, 업로드, 원본 변경과 자동 제출은 금지합니다.
 {sheet}
 
+새 실습이면 기존 대화를 써도 다섯 단계를 짧게 소개하세요. 과거 기록은 이번 실행의 증거로 쓰지 마세요.
+Judge의 검사법, Edit의 허용 범위, Gate의 채택 조건은 참가자에게 하나씩 듣고, 위임하면 그 자리에서 기다리세요.
 1. 기준과 실행 구조를 다시 확인받은 뒤 연습 A를 기존 방식으로 실행하세요. 최종 사례 C는 참가자가 따로 보관합니다.
 2. Trace 위치에서 실제 확인한 사건과 누락을 구분해 기록하세요. 원인 가설은 따로 두세요.
 3. Judge 목표와 제약에 따라 각 기준의 증거를 제시하세요. 결과에 맞춰 기준을 낮추지 마세요.
 이미 만족하면 참가자가 변경 없이 종료하거나 유지 비용 또는 개입 횟수를 비교하도록 하세요.
 그대로 종료하면 기존 절차와 근거를 돌려주고 멈추세요.
-4. 이번 관측과 가설에 따라 Edit 권한과 예산 안에서 한 가지만 바꾸세요. 허용되지 않으면 수정하지 마세요.
+4. 이번 관측과 가설에 따라 Edit 권한과 예산 안에서 참가자가 선택한 한 가지만 바꾸세요. 허용되지 않으면 수정하지 마세요.
 5. Gate에서는 A와 다른 비교 B 하나에 기존 방식과 후보를 모두 적용해 비교하세요.
 필수 위반은 기각합니다. B를 통과하고 후보가 고정된 뒤에만 C를 받아 시험하세요.
 C를 보고 고치면 B를 다시 비교하고 새로운 C를 요구하세요. 미실행은 미실행으로 남기고 한 번의 성공은 잠정 채택입니다.
@@ -59,6 +90,8 @@ def loop(folder, data):
     version = base["version"]
     index = 0
     answers = {}
+    decisions = {}
+    legacy = False
     confirmed = False
     while True:
         path = private / f"loop-v{version}-{index + 1}.json"
@@ -73,6 +106,12 @@ def loop(folder, data):
         saved = json.loads(latest.read_text(encoding="utf-8"))
         answers = saved["answers"]
         confirmed = saved["confirmed"] is True
+        decisions = saved.get("decisions", {})
+        # 이전 강의판에서 이미 확정한 기록은 그대로 읽되 새 수정에는 현행 절차를 적용한다.
+        legacy = confirmed and "decisions" not in saved
+        if not valid_decisions(decisions) or (
+                confirmed and not legacy and decisions.keys() != DECISIONS.keys()):
+            raise ValueError("참가자의 세 가지 설계 결정을 다시 확인하세요.")
         if saved["revision"] != revision or answers.keys() - QUESTIONS.keys() or not all(
                 known(value) for value in answers.values()):
             raise ValueError("저장된 실행 설계를 확인하세요.")
@@ -82,27 +121,44 @@ def loop(folder, data):
     if data:
         if data.get("revision") != revision:
             raise ValueError("최신 기준과 실행 설계를 다시 확인하세요.")
-        if data.keys() == {"revision", "answers"}:
-            update = data["answers"]
-            if (not isinstance(update, dict) or not update or update.keys() - QUESTIONS.keys()
-                    or not all(known(value) for value in update.values())):
+        if data.keys() - {"revision"} in ({"answers"}, {"decisions"}, {"answers", "decisions"}):
+            update = data.get("answers", {})
+            choices = data.get("decisions", {})
+            if not valid_decisions(choices) or not (update or choices):
+                raise ValueError("위임이나 단순 동의로 대신할 수 없습니다. 참가자의 선택을 한 가지씩 확인하세요.")
+            if (not isinstance(update, dict) or update.keys() - QUESTIONS.keys()
+                    or not all(known(value) for value in update.values())
+                    or any(not participant_choice(update[key]) for keys, _ in DECISIONS.values()
+                           for key in keys if key in update)):
                 raise ValueError("확인한 실행 설계 항목만 입력하세요.")
+            for node, (keys, _) in DECISIONS.items():
+                if any(k in answers and k in update and answers[k] != update[k] for k in keys):
+                    decisions.pop(node, None)
+            decisions.update(choices)
+            legacy = False
             answers.update(update)
             confirmed = False
         elif (data.keys() == {"revision", "confirm"} and data["confirm"] is True
-              and answers.keys() == QUESTIONS.keys() and not confirmed):
+              and answers.keys() == QUESTIONS.keys() and decisions.keys() == DECISIONS.keys()
+              and not confirmed):
             confirmed = True
         else:
             raise ValueError("모든 항목을 검토한 뒤 별도로 확정하세요.")
         revision = f"v{version}-{index + 1}"
 
     result = dict(revision=revision, answers=answers, confirmed=confirmed, can_execute=False)
+    if not legacy:
+        result["decisions"] = decisions
     for key, (_, question) in QUESTIONS.items():
+        node = next((name for name, (keys, _) in DECISIONS.items() if key == keys[0]), None)
+        if node and node not in decisions and not legacy:
+            result.update(step=node, message=DECISIONS[node][1])
+            break
         if key not in answers:
             result.update(step=key, message=question)
             break
     else:
-        outputs = render(base, revision, answers)
+        outputs = render(base, revision, answers, decisions)
         if confirmed:
             result.update(outputs, step="ready", can_execute=True,
                           message=outputs["sheet"] + "\n\n재실행 지시문\n" + outputs["prompt"])

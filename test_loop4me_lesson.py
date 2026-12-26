@@ -39,7 +39,12 @@ class LessonTest(unittest.TestCase):
     def test_confirm_excerpt_first(self):
         data = dict(history="yes", excerpt="날짜가 틀렸어요", edit="날짜가 틀렸어요", task="메일")
         self.assertNotIn(INTRO, intake(**data)["message"])
-        self.assertIn(INTRO, intake(**data, confirmed=True)["message"])
+        intro = intake(**data, confirmed=True)["message"]
+        self.assertIn(INTRO, intro)
+        self.assertIn("지난번 작업의 흔적", intro)
+        self.assertIn("어떤 결과", intro)
+        self.assertEqual(intro.count("?"), 1)
+        self.assertNotIn(INTRO, intake(**data, confirmed=True, introduced=True)["message"])
 
     def test_five_quizzes_wait_after_wrong_answer(self):
         for node, correct in zip(("Run", "Trace", "Judge", "Edit", "Gate"), "21211"):

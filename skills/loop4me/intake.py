@@ -33,6 +33,10 @@ def intake(history=None, task="", excerpt="", request="", result="", edit="", co
     intro = "" if introduced is True else INTRO + "\n\n"
     if task.strip() in ("", "미확인", "미정", "없음", "모름", "unknown"):
         return {"step": "task", "message": intro + "어떤 업무를 이렇게 반복해 보고 싶으세요? 아직 떠오르지 않으면 최근 두 번 설명한 일이나 직접 고친 결과를 떠올려 보세요."}
+    if history == "yes":
+        return {"step": "prepare", "message": intro +
+                "방금 확인한 대화는 지난번 작업의 흔적(Trace)이에요. "
+                "이번에는 어떤 결과가 나오면 직접 고치지 않고 쓸 수 있을까요?"}
     return {"step": "prepare", "message": intro + f"‘{task.strip()}’에서 첫 번째로 해 볼 한 건은 뭘까요?"}
 
 

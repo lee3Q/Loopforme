@@ -4,6 +4,11 @@ from skills.loop4me.design import design
 from skills.loop4me.loop import loop
 
 
+def mock_decisions():
+    return dict(Judge="원래 요청과 결과에서 누락을 대조한다", Edit="한 항목만 바꾼다",
+                Gate="누락이 줄고 제목과 약속이 유지되면 새 사례에서 확인한다")
+
+
 def mock_plan():
     rules = {}
     for name, check in [("개선", "누락 감소"), ("유지", "제목 유지"), ("금지", "약속 없음")]:
@@ -23,6 +28,6 @@ def confirm_design(folder, plan=None):
                    events="실제 결과와 수정", goal="누락 개선", constraints="허구 금지",
                    permission="한 항목", budget="10분", adopt="B와 C 통과",
                    reject="필수 실패", hold="증거 부족", stop="한 번 비교")
-    loop(folder, dict(revision="v1-0", answers=answers))
+    loop(folder, dict(revision="v1-0", answers=answers, decisions=mock_decisions()))
     loop(folder, dict(revision="v1-1", confirm=True))
     return plan
