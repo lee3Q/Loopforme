@@ -36,6 +36,17 @@ class LessonTest(unittest.TestCase):
             self.assertNotIn(INTRO, second)
             self.assertIn("견적 검토", second)
 
+    def test_gate_example_distinguishes_selection_from_stopping(self):
+        labels = ["실행(Run)", "실행 기록(Trace)", "판단(Judge)", "수정(Edit)", "채택 결정(Gate)"]
+        self.assertEqual([line.split(" · ")[0] for line in INTRO.splitlines() if " · " in line], labels)
+        self.assertIn("신청 자격", INTRO)
+        self.assertIn("마감일이 빠졌어요", INTRO)
+        self.assertIn("원래 검색어를 유지", INTRO)
+        self.assertIn("첫 번째를 기각해도 두 번째를 시험", INTRO)
+        from skills.loop4me.loop import QUESTIONS
+        self.assertEqual(QUESTIONS["stop"][0], "실험 종료 조건")
+        self.assertNotIn("Gate", QUESTIONS["stop"][0])
+
     def test_confirm_excerpt_first(self):
         data = dict(history="yes", excerpt="날짜가 틀렸어요", edit="날짜가 틀렸어요", task="메일")
         self.assertNotIn(INTRO, intake(**data)["message"])
