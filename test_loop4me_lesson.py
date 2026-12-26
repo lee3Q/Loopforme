@@ -24,18 +24,6 @@ class LessonTest(unittest.TestCase):
         self.folder = Path(temp.name) / "실습"
         self.path = self.folder / "loop4me-private" / "lesson.json"
 
-    def test_mini_lesson_once_without_history(self):
-        for path in ("none", "unknown", "skip"):
-            message = intake(path)["message"]
-            self.assertIn(INTRO, message)
-            self.assertIn("어떤 업무", message)
-            self.assertEqual(message.count("?"), 1)
-            for node in ("Run", "Trace", "Judge", "Edit", "Gate"):
-                self.assertEqual(message.count(node), 1)
-            second = intake(path, task="견적 검토", introduced=True)["message"]
-            self.assertNotIn(INTRO, second)
-            self.assertIn("견적 검토", second)
-
     def test_gate_example_distinguishes_selection_from_stopping(self):
         labels = ["실행(Run)", "실행 기록(Trace)", "판단(Judge)", "수정(Edit)", "채택 결정(Gate)"]
         self.assertEqual([line.split(" · ")[0] for line in INTRO.splitlines() if " · " in line], labels)
@@ -47,15 +35,14 @@ class LessonTest(unittest.TestCase):
         self.assertEqual(QUESTIONS["stop"][0], "실험 종료 조건")
         self.assertNotIn("Gate", QUESTIONS["stop"][0])
 
-    def test_confirm_excerpt_first(self):
-        data = dict(history="yes", excerpt="날짜가 틀렸어요", edit="날짜가 틀렸어요", task="메일")
-        self.assertNotIn(INTRO, intake(**data)["message"])
-        intro = intake(**data, confirmed=True)["message"]
-        self.assertIn(INTRO, intro)
-        self.assertIn("지난번 작업의 흔적", intro)
-        self.assertIn("어떤 결과", intro)
-        self.assertEqual(intro.count("?"), 1)
-        self.assertNotIn(INTRO, intake(**data, confirmed=True, introduced=True)["message"])
+    def test_harvest_does_not_repeat_lesson_after_test(self):
+        data = dict(lesson="learn", passed=True, history="yes",
+                    excerpt="날짜가 틀렸어요", edit="날짜가 틀렸어요", task="메일")
+        self.assertEqual(intake(**data)["step"], "confirm")
+        review = intake(**data, confirmed=True)
+        self.assertEqual(review["step"], "prepare")
+        self.assertNotIn(INTRO, review["message"])
+        self.assertIn("지난번 작업의 흔적", review["message"])
 
     def test_five_quizzes_wait_after_wrong_answer(self):
         for node, correct in zip(("Run", "Trace", "Judge", "Edit", "Gate"), "21211"):

@@ -1,4 +1,4 @@
-"""Loop4me 실습 시작 분기. 대화 내용은 저장하지 않는다."""
+"""Loopforme 온보딩과 업무 선택. 대화 내용은 저장하지 않는다."""
 
 import json
 import sys
@@ -8,13 +8,72 @@ if __package__:
 else:
     from lesson import INTRO
 
-FIRST = "다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?"
+WELCOME = (
+    "안녕하세요! Loopforme 실습 코치예요. 오늘 루프 엔지니어링의 처음부터 끝까지 함께할게요.\n\n"
+    "반복하는 업무 하나를 골라 AI와 일하는 절차를 설계하고, 직접 돌려 보면서 개선해요. "
+    "마칠 때는 어떤 결정을 왜 내렸는지와 다음에도 쓸 실행 절차를 가져갈 수 있어요.\n\n"
+    "**오늘의 순서**  강의(선택) → 이해 테스트 → 업무 선택 → 루프 설계 → 실행 → 개선 → 정리·저장\n\n"
+    "① 짧은 강의부터 듣기\n"
+    "② 강의를 건너뛰고 바로 테스트하기\n\n"
+    "어느 쪽으로 시작할까요? 번호만 말씀해도 돼요."
+)
+WORK = (
+    "**업무 선택**\n\n"
+    "① 예전 AI 대화에서 다시 해 볼 업무 가져오기(Harvest)\n"
+    "② 새 업무로 시작하기\n\n"
+    "어느 쪽으로 실습할까요?"
+)
 FIELDS = (("request", "원래 요청"), ("result", "AI 결과"), ("edit", "사람이 고친 부분"))
+QUIZZES = (
+    (
+        "메일을 더 짧게 만들되 마감일은 정확히 남기기로 했어요. "
+        "새 방식의 메일은 짧아졌지만 날짜가 틀렸어요. 이번 수정은 어떻게 할까요?\n"
+        "① 새 방식을 쓴다  ② 기존 방식을 유지한다",
+        "2",
+        "정확한 마감일은 처음에 정한 필수 조건이에요. 더 짧아졌어도 이번 수정은 기각해요.",
+    ),
+    (
+        "회의록 초안을 더 빨리 만들되 담당자는 모두 남기기로 했어요. "
+        "새 방식이 더 빠르지만 담당자 한 명을 빠뜨렸어요. 어떤 결정을 할까요?\n"
+        "① 이번 수정을 기각한다  ② 이번 수정을 채택한다",
+        "1",
+        "담당자를 모두 남긴다는 필수 조건을 어겼으니 이번 수정은 기각해요.",
+    ),
+    (
+        "검토 시간을 줄이되 원문에 없는 사실은 쓰지 않기로 했어요. "
+        "바꾼 방식이 빨라졌지만 원문에 없는 사실을 추가했어요. 이번에 어떤 방식을 쓸까요?\n"
+        "① 바꾼 방식  ② 기존 방식",
+        "2",
+        "원문에 없는 사실을 쓰지 않는 조건을 지켜야 해요. 이번에는 기존 방식을 써요.",
+    ),
+)
 
 
-def intake(history=None, task="", excerpt="", request="", result="", edit="", confirmed=False, introduced=False):
+def intake(*, lesson=None, attempt=0, answer=None, passed=False, history=None, task="",
+           excerpt="", request="", result="", edit="", confirmed=False):
+    if lesson is None:
+        return {"step": "onboarding", "message": WELCOME}
+    if lesson not in ("learn", "skip"):
+        raise ValueError("강의 여부를 확인하세요.")
+    if type(attempt) is not int or not 0 <= attempt < len(QUIZZES):
+        raise ValueError("이해 테스트 문제 번호를 확인하세요.")
+    quiz, correct, explanation = QUIZZES[attempt]
+    if passed is not True:
+        if answer is not None and answer not in ("1", "2"):
+            raise ValueError("이해 테스트에서 실제로 고른 선택지를 확인하세요.")
+        if answer == correct:
+            return {"step": "work", "passed": True,
+                    "message": "맞아요. " + explanation + "\n\n" + WORK}
+        if answer is not None:
+            next_attempt = (attempt + 1) % len(QUIZZES)
+            return {"step": "test", "attempt": next_attempt,
+                    "message": explanation + "\n\n다른 예로 한 번 확인해 볼게요.\n\n" +
+                    QUIZZES[next_attempt][0]}
+        intro = "**미니 강의**\n\n" + INTRO + "\n\n" if lesson == "learn" and attempt == 0 else ""
+        return {"step": "test", "attempt": attempt,
+                "message": intro + "**이해 테스트**\n\n" + quiz}
     if history is None:
-        return {"step": "history", "message": FIRST}
+        return {"step": "work", "message": WORK}
     if history == "yes":
         if not excerpt.strip():
             return {"step": "excerpt", "message": "민감정보를 지우고 사용할 대화 부분만 골라 주시겠어요?"}
@@ -30,14 +89,14 @@ def intake(history=None, task="", excerpt="", request="", result="", edit="", co
     elif history not in ("none", "unknown", "skip"):
         raise ValueError("history 값을 확인하세요.")
 
-    intro = "" if introduced is True else INTRO + "\n\n"
     if task.strip() in ("", "미확인", "미정", "없음", "모름", "unknown"):
-        return {"step": "task", "message": intro + "어떤 업무를 이렇게 반복해 보고 싶으세요? 아직 떠오르지 않으면 최근 두 번 설명한 일이나 직접 고친 결과를 떠올려 보세요."}
+        return {"step": "task", "message": "어떤 업무를 이렇게 반복해 보고 싶으세요? 아직 떠오르지 않으면 최근 두 번 설명한 일이나 직접 고친 결과를 떠올려 보세요."}
     if history == "yes":
-        return {"step": "prepare", "message": intro +
+        return {"step": "prepare", "message":
                 "방금 확인한 대화는 지난번 작업의 흔적(Trace)이에요. "
                 "이번에는 어떤 결과가 나오면 직접 고치지 않고 쓸 수 있을까요?"}
-    return {"step": "prepare", "message": intro + f"‘{task.strip()}’에서 첫 번째로 해 볼 한 건은 뭘까요?"}
+    return {"step": "prepare", "message":
+            f"‘{task.strip()}’에서 어떤 결과가 나오면 그대로 쓸 수 있을까요?"}
 
 
 if __name__ == "__main__":
