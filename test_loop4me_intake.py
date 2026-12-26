@@ -3,21 +3,21 @@
 import unittest
 
 from skills.loopforme.intake import ORDER, WELCOME, intake
-from skills.loopforme.lesson import CHECKS, THEORY
+from skills.loopforme.lesson import REVIEW, review_prompt
 
 
 class IntakeTest(unittest.TestCase):
     def test_start_modes_both_wait_at_run(self):
         self.assertEqual(intake(), {"step": "onboarding", "message": WELCOME})
-        for label in ("안녕하세요", "개념별 이해 확인", "설명 없이 한 개념씩 확인", "건너뛰기"):
+        for label in ("안녕하세요", "개념 복습", "바로 한 문장으로 복습", "건너뛰기"):
             self.assertIn(label, WELCOME)
         for mode in ("learn", "skip"):
             reply = intake(lesson=mode, history="yes", task="이미 정한 업무")
             self.assertEqual((reply["step"], reply["concept"], reply["completed"]), ("concept", "Run", []))
-            self.assertTrue(reply["message"].endswith(CHECKS["Run"][0]))
-            self.assertEqual(reply["message"].count("?"), 1)
-            self.assertEqual(THEORY["Run"][1] in reply["message"], mode == "learn")
-            self.assertNotIn(THEORY["Trace"][1], reply["message"])
+            self.assertTrue(reply["message"].endswith(review_prompt("Run")))
+            self.assertEqual(reply["message"].count("한 문장으로 설명해 주세요."), 1)
+            self.assertEqual(REVIEW["Run"][1] in reply["message"], mode == "learn")
+            self.assertNotIn(REVIEW["Trace"][1], reply["message"])
             self.assertNotIn("Harvest", reply["message"])
 
     def test_each_turn_advances_one_concept_after_understanding_or_skip(self):
@@ -26,9 +26,10 @@ class IntakeTest(unittest.TestCase):
         for index, concept in enumerate(ORDER):
             self.assertEqual(reply["concept"], concept)
             self.assertEqual(reply["completed"], completed)
-            for node, (_, theory) in THEORY.items():
-                self.assertEqual(theory in reply["message"], node == concept)
-            self.assertEqual(reply["message"].count("?"), 1)
+            for node, (_, summary, _, _) in REVIEW.items():
+                self.assertEqual(summary in reply["message"], node == concept)
+            self.assertEqual(reply["message"].count("한 문장으로 설명해 주세요."), 1)
+            self.assertTrue(reply["message"].endswith(f"{concept}의 역할을 한 문장으로 설명해 주세요."))
             self.assertNotIn(reply["check"], reply["message"])
             advance = "skip" if index in (1, 4) else "understood"
             reply = intake(lesson="learn", completed=completed, concept=concept, action=advance)
@@ -40,14 +41,15 @@ class IntakeTest(unittest.TestCase):
 
     def test_retry_and_requested_supplement_stay_on_current_concept(self):
         for index, concept in enumerate(ORDER):
-            question, _, hint = CHECKS[concept]
+            question = review_prompt(concept)
+            _, summary, _, hint = REVIEW[concept]
             completed = ["understood"] * index
             for action in ("retry", "explain"):
                 reply = intake(lesson="learn", completed=completed, concept=concept, action=action)
                 self.assertEqual(reply["concept"], concept)
                 self.assertEqual(reply["completed"], completed)
                 self.assertTrue(reply["message"].endswith(question))
-                self.assertNotIn(THEORY[concept][1], reply["message"])
+                self.assertNotIn(summary, reply["message"])
                 self.assertEqual(hint in reply["message"], action == "explain")
 
     def test_stale_concept_or_invalid_progress_cannot_advance(self):

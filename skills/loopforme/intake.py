@@ -4,17 +4,16 @@ import json
 import sys
 
 if __package__:
-    from .lesson import CHECKS, THEORY
+    from .lesson import REVIEW, review_prompt
 else:
-    from lesson import CHECKS, THEORY
+    from lesson import REVIEW, review_prompt
 
 WELCOME = (
     "안녕하세요! Loopforme 실습 코치예요. 오늘 루프 엔지니어링의 처음부터 끝까지 함께할게요.\n\n"
-    "반복하는 업무 하나를 골라 AI와 일하는 절차를 설계하고, 직접 돌려 보면서 개선해요. "
-    "마칠 때는 어떤 결정을 왜 내렸는지와 다음에도 쓸 실행 절차를 가져갈 수 있어요.\n\n"
-    "**오늘의 순서**  개념별 이해 확인 → 업무 선택 → 루프 설계 → 실행 → 개선 → 정리·저장\n\n"
-    "① 한 개념씩 설명 듣고 확인하기\n"
-    "② 설명 없이 한 개념씩 확인하기\n\n"
+    "강의에서 다룬 개념을 복습한 뒤, 반복 업무 하나의 루프를 설계하고 직접 돌려 봐요.\n\n"
+    "**오늘의 순서**  개념 복습 → 업무 선택 → 루프 설계 → 실행 → 개선 → 정리·저장\n\n"
+    "① 핵심을 보고 한 문장으로 복습하기\n"
+    "② 바로 한 문장으로 복습하기\n\n"
     "각 개념에서 답하거나 ‘이 개념 건너뛰기’라고 말할 수 있어요.\n\n"
     "어느 쪽으로 시작할까요? 번호만 말씀해도 돼요."
 )
@@ -25,7 +24,7 @@ WORK = (
     "어느 쪽으로 실습할까요?"
 )
 FIELDS = (("request", "원래 요청"), ("result", "AI 결과"), ("edit", "사람이 고친 부분"))
-ORDER = tuple(THEORY)
+ORDER = tuple(REVIEW)
 
 
 def intake(*, lesson=None, completed=(), concept=None, action=None, history=None, task="",
@@ -33,7 +32,7 @@ def intake(*, lesson=None, completed=(), concept=None, action=None, history=None
     if lesson is None:
         return {"step": "onboarding", "message": WELCOME}
     if lesson not in ("learn", "skip"):
-        raise ValueError("개념 설명을 들을지 먼저 선택하세요.")
+        raise ValueError("복습 방식을 먼저 선택하세요.")
     if (not isinstance(completed, (list, tuple)) or len(completed) > len(ORDER)
             or any(status not in ("understood", "skipped") for status in completed)):
         raise ValueError("확인하거나 건너뛴 개념의 순서를 확인하세요.")
@@ -49,14 +48,13 @@ def intake(*, lesson=None, completed=(), concept=None, action=None, history=None
 
     if len(completed) < len(ORDER):
         concept = ORDER[len(completed)]
-        label, theory = THEORY[concept]
-        question, check, supplement = CHECKS[concept]
+        label, summary, check, supplement = REVIEW[concept]
         sections = [f"**{len(completed) + 1}/{len(ORDER)} · {label}({concept})**"]
         if action == "explain":
             sections.append(supplement)
         elif lesson == "learn" and action != "retry":
-            sections.append(theory)
-        sections.append(question)
+            sections.append(summary)
+        sections.append(review_prompt(concept))
         return {"step": "concept", "concept": concept, "completed": completed,
                 "message": "\n\n".join(sections), "check": check}
 

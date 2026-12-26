@@ -11,7 +11,7 @@ from skills.loopforme.design import design
 from skills.loopforme.edit import edit
 from skills.loopforme.handoff import handoff
 from skills.loopforme.intake import intake
-from skills.loopforme.lesson import THEORY, lesson, pending
+from skills.loopforme.lesson import REVIEW, lesson, pending
 from skills.loopforme.loop import loop
 from skills.loopforme.progress import progress
 from skills.loopforme.record import save
@@ -24,21 +24,21 @@ class LessonTest(unittest.TestCase):
         self.folder = Path(temp.name) / "실습"
         self.path = self.folder / "loop4me-private" / "lesson.json"
 
-    def test_theory_covers_each_area_with_its_technical_distinctions(self):
-        sections = {f"{label}({node})": theory for node, (label, theory) in THEORY.items()}
-        self.assertEqual(list(sections), ["실행(Run)", "실행 기록(Trace)", "판단(Judge)",
-                                          "수정(Edit)", "채택 결정(Gate)"])
-        for heading, terms in (
-            ("실행(Run)", ("입력", "기준선")),
-            ("실행 기록(Trace)", ("Tool Call", "Tool Result", "미확인")),
-            ("판단(Judge)", ("Observation", "Hypothesis", "결정론적 검사", "LLM-as-a-Judge")),
-            ("수정(Edit)", ("Tool Description", "한 가지", "기존 절차")),
-            ("채택 결정(Gate)", ("채점", "보류", "held-out data", "Stopping Criteria")),
+    def test_review_keeps_two_core_sentences_for_each_concept(self):
+        self.assertEqual(list(REVIEW), ["Run", "Trace", "Judge", "Edit", "Gate"])
+        for node, terms in (
+            ("Run", ("실제로", "기준")),
+            ("Trace", ("요청", "돌아온 내용")),
+            ("Judge", ("기준", "사실", "가설")),
+            ("Edit", ("근거", "한 가지")),
+            ("Gate", ("채택", "기각", "보류", "종료 조건")),
         ):
-            for term in terms:
-                with self.subTest(heading=heading, term=term):
-                    self.assertIn(term, sections[heading])
-        self.assertTrue(all("지원 사업 공고" not in text for text in sections.values()))
+            _, summary, _, _ = REVIEW[node]
+            with self.subTest(node=node):
+                self.assertEqual(summary.count("."), 2)
+                self.assertNotIn("\n", summary)
+                for term in terms:
+                    self.assertIn(term, summary)
         from skills.loopforme.loop import QUESTIONS
         self.assertEqual(QUESTIONS["stop"][0], "실험 종료 조건")
         self.assertNotIn("Gate", QUESTIONS["stop"][0])
@@ -49,14 +49,14 @@ class LessonTest(unittest.TestCase):
         self.assertEqual(intake(**data)["step"], "confirm")
         review = intake(**data, confirmed=True)
         self.assertEqual(review["step"], "prepare")
-        self.assertTrue(all(theory not in review["message"] for _, theory in THEORY.values()))
+        self.assertTrue(all(summary not in review["message"] for _, summary, _, _ in REVIEW.values()))
         self.assertIn("지난번 작업의 흔적", review["message"])
 
     def test_paused_concepts_only_explain_on_request_and_skip_is_distinct(self):
-        for node in THEORY:
+        for node in REVIEW:
             with self.subTest(node=node):
                 card = lesson(self.folder, pause=node)
-                self.assertEqual(card["question"].count("?"), 1)
+                self.assertEqual(card["question"], f"{node}의 역할을 한 문장으로 설명해 주세요.")
                 self.assertEqual(card, lesson(self.folder))
                 self.assertNotIn("message", card)
                 supplement = lesson(self.folder, explain=True)
@@ -113,7 +113,7 @@ class LessonTest(unittest.TestCase):
         self.assertIsNone(cli("lesson.py")["waiting"])
         self.assertFalse(self.folder.exists())
         self.assertNotIn("message", cli("lesson.py", "--pause", "Judge"))
-        self.assertIn("관측", cli("lesson.py", "--explain")["message"])
+        self.assertIn("관찰한 사실", cli("lesson.py", "--explain")["message"])
         self.assertEqual(cli("progress.py")["waiting"], "Judge")
         self.assertEqual(cli("lesson.py", "--skip", "Judge")["outcome"], "skipped")
         self.assertNotIn("waiting", cli("progress.py"))
