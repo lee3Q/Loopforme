@@ -2,7 +2,7 @@
 
 import unittest
 
-from skills.loopforme.intake import WELCOME, intake
+from skills.loopforme.intake import QUIZZES, WELCOME, intake
 from skills.loopforme.lesson import INTRO
 
 
@@ -18,17 +18,36 @@ class IntakeTest(unittest.TestCase):
         self.assertIn(INTRO, study["message"])
         self.assertNotIn(INTRO, skip["message"])
         self.assertTrue(study["message"].endswith(skip["message"]))
+        self.assertTrue(study["lecture_shown"])
+        retry = intake(lesson="learn", lecture_shown=True, attempt=2, answer="1")
+        self.assertEqual(retry["attempt"], 0)
+        self.assertEqual(intake(lesson="learn", lecture_shown=True, attempt=0), skip)
 
     def test_wrong_answer_stays_in_test_and_correct_answer_opens_work_choice(self):
         wrong = intake(lesson="skip", answer="1", history="yes")
         self.assertEqual((wrong["step"], wrong["attempt"]), ("test", 1))
         self.assertNotIn("Harvest", wrong["message"])
-        self.assertIn("담당자", wrong["message"])
+        self.assertIn("도구 반환 기록", wrong["message"])
+        self.assertNotIn(QUIZZES[0][2], wrong["message"])
+        self.assertNotIn(QUIZZES[1][2], wrong["message"])
         correct = intake(lesson="skip", attempt=1, answer="1")
         self.assertEqual(correct["step"], "work")
         self.assertTrue(correct["passed"])
         self.assertIn("Harvest", correct["message"])
         self.assertIn("새 업무", correct["message"])
+        self.assertNotIn(QUIZZES[1][2], correct["message"])
+
+    def test_requested_supplement_keeps_current_question_without_repeating_lecture(self):
+        for choice in ("learn", "skip"):
+            for attempt, (quiz, _, explanation) in enumerate(QUIZZES):
+                with self.subTest(choice=choice, attempt=attempt):
+                    reply = intake(lesson=choice, attempt=attempt, explain=True)
+                    self.assertEqual((reply["step"], reply["attempt"]), ("test", attempt))
+                    self.assertIn(explanation, reply["message"])
+                    self.assertTrue(reply["message"].endswith(quiz))
+                    self.assertNotIn(INTRO, reply["message"])
+        with self.assertRaises(ValueError):
+            intake(lesson="skip", answer="2", explain=True)
 
     def test_selected_quotes_and_confirmation(self):
         data = dict(lesson="skip", passed=True, history="yes", task="회의 요약")

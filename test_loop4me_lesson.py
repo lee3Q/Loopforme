@@ -24,13 +24,21 @@ class LessonTest(unittest.TestCase):
         self.folder = Path(temp.name) / "실습"
         self.path = self.folder / "loop4me-private" / "lesson.json"
 
-    def test_gate_example_distinguishes_selection_from_stopping(self):
-        labels = ["실행(Run)", "실행 기록(Trace)", "판단(Judge)", "수정(Edit)", "채택 결정(Gate)"]
-        self.assertEqual([line.split(" · ")[0] for line in INTRO.splitlines() if " · " in line], labels)
-        self.assertIn("신청 자격", INTRO)
-        self.assertIn("마감일이 빠졌어요", INTRO)
-        self.assertIn("원래 검색어를 유지", INTRO)
-        self.assertIn("첫 번째를 기각해도 두 번째를 시험", INTRO)
+    def test_theory_covers_each_area_with_its_technical_distinctions(self):
+        sections = dict(part.split("\n", 1) for part in INTRO.split("### ")[1:])
+        self.assertEqual(list(sections), ["실행(Run)", "실행 기록(Trace)", "판단(Judge)",
+                                          "수정(Edit)", "채택 결정(Gate)"])
+        for heading, terms in (
+            ("실행(Run)", ("입력", "기준선")),
+            ("실행 기록(Trace)", ("Tool Call", "Tool Result", "미확인")),
+            ("판단(Judge)", ("Observation", "Hypothesis", "결정론적 검사", "LLM-as-a-Judge")),
+            ("수정(Edit)", ("Tool Description", "한 가지", "기존 절차")),
+            ("채택 결정(Gate)", ("채점", "보류", "held-out data", "Stopping Criteria")),
+        ):
+            for term in terms:
+                with self.subTest(heading=heading, term=term):
+                    self.assertIn(term, sections[heading])
+        self.assertNotIn("지원 사업 공고", INTRO)
         from skills.loopforme.loop import QUESTIONS
         self.assertEqual(QUESTIONS["stop"][0], "실험 종료 조건")
         self.assertNotIn("Gate", QUESTIONS["stop"][0])
@@ -44,15 +52,20 @@ class LessonTest(unittest.TestCase):
         self.assertNotIn(INTRO, review["message"])
         self.assertIn("지난번 작업의 흔적", review["message"])
 
-    def test_five_quizzes_wait_after_wrong_answer(self):
+    def test_five_quizzes_explain_only_when_requested(self):
         for node, correct in zip(("Run", "Trace", "Judge", "Edit", "Gate"), "21211"):
             with self.subTest(node=node):
                 card = lesson(self.folder, pause=node)
                 self.assertEqual(card["quiz"].count("?"), 1)
                 self.assertEqual(card, lesson(self.folder))
+                self.assertNotIn("message", card)
+                supplement = lesson(self.folder, explain=True)
+                self.assertEqual(supplement["quiz"], card["quiz"])
+                self.assertIn("message", supplement)
                 wrong = lesson(self.folder, answer="1" if correct == "2" else "2")
                 self.assertEqual(wrong["waiting"], node)
-                self.assertNotEqual(card["message"], wrong["message"])
+                self.assertEqual(wrong["message"], "선택한 답은 문제의 조건과 맞지 않아요.")
+                self.assertEqual(lesson(self.folder, explain=True), supplement)
                 self.assertEqual(json.loads(self.path.read_text()), node)
                 self.assertEqual(progress(self.folder)["waiting"], node)
                 with self.assertRaises(ValueError):
@@ -103,7 +116,8 @@ class LessonTest(unittest.TestCase):
             return json.loads(subprocess.check_output([sys.executable, "-B", path, self.folder, *args]))
         self.assertIsNone(cli("lesson.py")["waiting"])
         self.assertFalse(self.folder.exists())
-        cli("lesson.py", "--pause", "Judge")
+        self.assertNotIn("message", cli("lesson.py", "--pause", "Judge"))
+        self.assertIn("정확성", cli("lesson.py", "--explain")["message"])
         cli("lesson.py", "--answer", "1")
         self.assertEqual(cli("progress.py")["waiting"], "Judge")
         self.assertIsNone(cli("lesson.py", "--answer", "2")["waiting"])

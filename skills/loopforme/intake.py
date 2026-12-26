@@ -30,27 +30,30 @@ QUIZZES = (
         "새 방식의 메일은 짧아졌지만 날짜가 틀렸어요. 이번 수정은 어떻게 할까요?\n"
         "① 새 방식을 쓴다  ② 기존 방식을 유지한다",
         "2",
-        "정확한 마감일은 처음에 정한 필수 조건이에요. 더 짧아졌어도 이번 수정은 기각해요.",
+        "Gate에서는 반드시 지킬 조건과 개선할 항목을 따로 확인해요. "
+        "채택 여부는 수정 전에 정한 조건을 적용해 판단해요.",
     ),
     (
-        "회의록 초안을 더 빨리 만들되 담당자는 모두 남기기로 했어요. "
-        "새 방식이 더 빠르지만 담당자 한 명을 빠뜨렸어요. 어떤 결정을 할까요?\n"
-        "① 이번 수정을 기각한다  ② 이번 수정을 채택한다",
+        "문서 전체를 요청했는데 도구의 반환 기록에는 앞부분만 있어요. "
+        "이 호출에서 실제로 가져온 범위는 무엇으로 확인할까요?\n"
+        "① 도구 반환 기록  ② 도구에 보낸 요청",
         "1",
-        "담당자를 모두 남긴다는 필수 조건을 어겼으니 이번 수정은 기각해요.",
+        "Trace에서 도구가 받은 요청과 실제 처리 결과는 각각 기록해요. "
+        "중간에 오류가 나면 두 기록의 범위가 달라질 수 있어요.",
     ),
     (
-        "검토 시간을 줄이되 원문에 없는 사실은 쓰지 않기로 했어요. "
-        "바꾼 방식이 빨라졌지만 원문에 없는 사실을 추가했어요. 이번에 어떤 방식을 쓸까요?\n"
-        "① 바꾼 방식  ② 기존 방식",
+        "결과에 근거 문장이 빠졌어요. 이유를 두고 ‘검색어가 너무 좁았다’는 의견이 나왔어요. "
+        "어느 쪽이 추가로 검증할 가설인가요?\n"
+        "① 근거 문장이 빠졌다  ② 검색어가 너무 좁았다",
         "2",
-        "원문에 없는 사실을 쓰지 않는 조건을 지켜야 해요. 이번에는 기존 방식을 써요.",
+        "관측은 기록과 결과에서 확인한 사실이에요. "
+        "가설은 그 사실이 왜 생겼는지 설명하는 주장이라 별도 검증이 필요해요.",
     ),
 )
 
 
-def intake(*, lesson=None, attempt=0, answer=None, passed=False, history=None, task="",
-           excerpt="", request="", result="", edit="", confirmed=False):
+def intake(*, lesson=None, lecture_shown=False, attempt=0, answer=None, explain=False,
+           passed=False, history=None, task="", excerpt="", request="", result="", edit="", confirmed=False):
     if lesson is None:
         return {"step": "onboarding", "message": WELCOME}
     if lesson not in ("learn", "skip"):
@@ -59,19 +62,24 @@ def intake(*, lesson=None, attempt=0, answer=None, passed=False, history=None, t
         raise ValueError("이해 테스트 문제 번호를 확인하세요.")
     quiz, correct, explanation = QUIZZES[attempt]
     if passed is not True:
+        if explain is True and answer is not None:
+            raise ValueError("보충 설명과 답 확인은 한 번에 하나씩 진행하세요.")
         if answer is not None and answer not in ("1", "2"):
             raise ValueError("이해 테스트에서 실제로 고른 선택지를 확인하세요.")
         if answer == correct:
-            return {"step": "work", "passed": True,
-                    "message": "맞아요. " + explanation + "\n\n" + WORK}
+            return {"step": "work", "passed": True, "message": "맞아요. 이해 테스트를 통과했어요.\n\n" + WORK}
         if answer is not None:
             next_attempt = (attempt + 1) % len(QUIZZES)
             return {"step": "test", "attempt": next_attempt,
-                    "message": explanation + "\n\n다른 예로 한 번 확인해 볼게요.\n\n" +
+                    "message": "선택한 답은 문제의 조건과 맞지 않아요. 다른 문제로 확인해 볼게요.\n\n" +
                     QUIZZES[next_attempt][0]}
-        intro = "**미니 강의**\n\n" + INTRO + "\n\n" if lesson == "learn" and attempt == 0 else ""
-        return {"step": "test", "attempt": attempt,
-                "message": intro + "**이해 테스트**\n\n" + quiz}
+        message = "**이해 테스트**\n\n" + quiz
+        if explain is True:
+            message = explanation + "\n\n" + message
+        elif lesson == "learn" and lecture_shown is not True and attempt == 0:
+            message = "## 루프 엔지니어링 미니 강의\n\n" + INTRO + "\n\n" + message
+            return {"step": "test", "attempt": attempt, "lecture_shown": True, "message": message}
+        return {"step": "test", "attempt": attempt, "message": message}
     if history is None:
         return {"step": "work", "message": WORK}
     if history == "yes":
