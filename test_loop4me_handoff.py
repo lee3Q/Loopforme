@@ -176,3 +176,62 @@ class HandoffTest(unittest.TestCase):
             del self.data["변경점"], self.data["채택 조건"]
             self.data["근거 요약"] = "현재 양식에 만족"
             self.check_files(state, "해당 없음")
+
+
+class TakeawayTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name) / "개인 실습"
+        self.data = {
+            "confirmed": False,
+            "status": "중단",
+            "adr": {"배경과 목표": "메일 기한 누락 줄이기", "결정과 이유": "미정",
+                    "검토한 대안": "미정", "관측과 판정": "미실행", "남은 질문": "기한을 어디서 가져올까?"},
+            "loop": {"다음에 준비할 입력": "요청서", "Run · 실행": "요청서로 초안 작성",
+                     "Trace · 기록": "미정", "Judge · 평가": "미정", "Edit · 수정": "미정",
+                     "Gate · 채택 결정": "미실행", "종료 조건": "미정",
+                     "다음에 이어갈 행동": "요청서에서 기한 확인"},
+        }
+
+    def test_preview_without_existing_practice_and_save_after_approval(self):
+        from skills.loopforme.handoff import takeaway
+
+        command = [sys.executable, "-B", "skills/loopforme/handoff.py", "--takeaway"]
+        preview = json.loads(subprocess.check_output(command, input=json.dumps(self.data), text=True))["preview"]
+        self.assertIn("실습 상태 · 중단", preview["ADR.md"])
+        self.assertIn("미실행", preview["ADR.md"])
+        self.assertIn("요청서에서 기한 확인", preview["LOOP.md"])
+        self.assertFalse(self.folder.exists())
+        self.assertEqual(takeaway(self.folder, self.data), {"preview": preview})
+        self.assertFalse(self.folder.exists())
+
+        approved = dict(self.data, confirmed=True)
+        with self.assertRaises(ValueError):
+            takeaway(None, approved)
+        saved = json.loads(subprocess.check_output(command + [str(self.folder)],
+                           input=json.dumps(approved), text=True))
+        for filename, content in preview.items():
+            path = Path(saved["saved"][filename])
+            self.assertEqual(path.read_text(), content)
+            self.assertEqual(path.stat().st_mode & 0o077, 0)
+        self.assertEqual(takeaway(self.folder, approved), saved)
+
+    def test_does_not_overwrite_and_allows_retry_after_partial_save(self):
+        from skills.loopforme.handoff import takeaway
+
+        self.folder.mkdir()
+        loop = self.folder / "LOOP.md"
+        loop.write_text("내 루프")
+        approved = dict(self.data, confirmed=True)
+        with self.assertRaises(ValueError):
+            takeaway(self.folder, approved)
+        self.assertEqual(loop.read_text(), "내 루프")
+        self.assertFalse((self.folder / "ADR.md").exists())
+
+        preview = takeaway(None, self.data)["preview"]
+        loop.write_text(preview["LOOP.md"])
+        inode = loop.stat().st_ino
+        takeaway(self.folder, approved)
+        self.assertEqual(loop.stat().st_ino, inode)
+        self.assertEqual((self.folder / "ADR.md").read_text(), preview["ADR.md"])

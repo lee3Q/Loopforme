@@ -11,7 +11,7 @@ from skills.loopforme.design import design
 from skills.loopforme.edit import edit
 from skills.loopforme.handoff import handoff
 from skills.loopforme.intake import intake
-from skills.loopforme.lesson import INTRO, lesson, pending
+from skills.loopforme.lesson import REVIEW, lesson, pending
 from skills.loopforme.loop import loop
 from skills.loopforme.progress import progress
 from skills.loopforme.record import save
@@ -24,53 +24,49 @@ class LessonTest(unittest.TestCase):
         self.folder = Path(temp.name) / "실습"
         self.path = self.folder / "loop4me-private" / "lesson.json"
 
-    def test_mini_lesson_once_without_history(self):
-        for path in ("none", "unknown", "skip"):
-            message = intake(path)["message"]
-            self.assertIn(INTRO, message)
-            self.assertIn("어떤 업무", message)
-            self.assertEqual(message.count("?"), 1)
-            for node in ("Run", "Trace", "Judge", "Edit", "Gate"):
-                self.assertEqual(message.count(node), 1)
-            second = intake(path, task="견적 검토", introduced=True)["message"]
-            self.assertNotIn(INTRO, second)
-            self.assertIn("견적 검토", second)
-
-    def test_gate_example_distinguishes_selection_from_stopping(self):
-        labels = ["실행(Run)", "실행 기록(Trace)", "판단(Judge)", "수정(Edit)", "채택 결정(Gate)"]
-        self.assertEqual([line.split(" · ")[0] for line in INTRO.splitlines() if " · " in line], labels)
-        self.assertIn("신청 자격", INTRO)
-        self.assertIn("마감일이 빠졌어요", INTRO)
-        self.assertIn("원래 검색어를 유지", INTRO)
-        self.assertIn("첫 번째를 기각해도 두 번째를 시험", INTRO)
+    def test_review_keeps_two_core_sentences_for_each_concept(self):
+        self.assertEqual(list(REVIEW), ["Run", "Trace", "Judge", "Edit", "Gate"])
+        for node, terms in (
+            ("Run", ("실제로", "기준")),
+            ("Trace", ("요청", "돌아온 내용")),
+            ("Judge", ("기준", "사실", "가설")),
+            ("Edit", ("근거", "한 가지")),
+            ("Gate", ("채택", "기각", "보류", "종료 조건")),
+        ):
+            _, summary, _, _ = REVIEW[node]
+            with self.subTest(node=node):
+                self.assertEqual(summary.count("."), 2)
+                self.assertNotIn("\n", summary)
+                for term in terms:
+                    self.assertIn(term, summary)
         from skills.loopforme.loop import QUESTIONS
         self.assertEqual(QUESTIONS["stop"][0], "실험 종료 조건")
         self.assertNotIn("Gate", QUESTIONS["stop"][0])
 
-    def test_confirm_excerpt_first(self):
-        data = dict(history="yes", excerpt="날짜가 틀렸어요", edit="날짜가 틀렸어요", task="메일")
-        self.assertNotIn(INTRO, intake(**data)["message"])
-        intro = intake(**data, confirmed=True)["message"]
-        self.assertIn(INTRO, intro)
-        self.assertIn("지난번 작업의 흔적", intro)
-        self.assertIn("어떤 결과", intro)
-        self.assertEqual(intro.count("?"), 1)
-        self.assertNotIn(INTRO, intake(**data, confirmed=True, introduced=True)["message"])
+    def test_harvest_does_not_repeat_lesson_after_test(self):
+        data = dict(lesson="learn", completed=["understood"] * 5, history="yes",
+                    excerpt="날짜가 틀렸어요", edit="날짜가 틀렸어요", task="메일")
+        self.assertEqual(intake(**data)["step"], "confirm")
+        review = intake(**data, confirmed=True)
+        self.assertEqual(review["step"], "prepare")
+        self.assertTrue(all(summary not in review["message"] for _, summary, _, _ in REVIEW.values()))
+        self.assertIn("지난번 작업의 흔적", review["message"])
 
-    def test_five_quizzes_wait_after_wrong_answer(self):
-        for node, correct in zip(("Run", "Trace", "Judge", "Edit", "Gate"), "21211"):
+    def test_paused_concepts_only_explain_on_request_and_skip_is_distinct(self):
+        for node in REVIEW:
             with self.subTest(node=node):
                 card = lesson(self.folder, pause=node)
-                self.assertEqual(card["quiz"].count("?"), 1)
+                self.assertEqual(card["question"], f"{node}의 역할을 한 문장으로 설명해 주세요.")
                 self.assertEqual(card, lesson(self.folder))
-                wrong = lesson(self.folder, answer="1" if correct == "2" else "2")
-                self.assertEqual(wrong["waiting"], node)
-                self.assertNotEqual(card["message"], wrong["message"])
+                self.assertNotIn("message", card)
+                supplement = lesson(self.folder, explain=True)
+                self.assertEqual(supplement["question"], card["question"])
+                self.assertIn("message", supplement)
                 self.assertEqual(json.loads(self.path.read_text()), node)
                 self.assertEqual(progress(self.folder)["waiting"], node)
                 with self.assertRaises(ValueError):
                     progress(self.folder, 1)
-                self.assertIsNone(lesson(self.folder, answer=correct)["waiting"])
+                self.assertEqual(lesson(self.folder, skip=node), {"waiting": None, "outcome": "skipped"})
                 self.assertFalse(self.path.exists())
                 self.assertEqual(progress(self.folder)["completed"], 0)
 
@@ -83,11 +79,11 @@ class LessonTest(unittest.TestCase):
         self.assertFalse(loop(self.folder, {})["can_execute"])
         with self.assertRaises(ValueError):
             save(self.folder, dict(executed=True, result="견적"))
-        for bad in [dict(pause="Edit"), dict(explained="Judge")]:
+        for bad in [dict(pause="Edit"), dict(explained="Judge"), dict(skip="Judge")]:
             with self.assertRaises(ValueError):
                 lesson(self.folder, **bad)
         self.assertEqual(pending(self.folder), "Trace")
-        lesson(self.folder, explained="Trace")
+        self.assertEqual(lesson(self.folder, explained="Trace")["outcome"], "understood")
         self.assertEqual(loop(self.folder, {}), before)
         self.assertEqual(progress(self.folder, 2)["completed"], 2)
 
@@ -116,10 +112,10 @@ class LessonTest(unittest.TestCase):
             return json.loads(subprocess.check_output([sys.executable, "-B", path, self.folder, *args]))
         self.assertIsNone(cli("lesson.py")["waiting"])
         self.assertFalse(self.folder.exists())
-        cli("lesson.py", "--pause", "Judge")
-        cli("lesson.py", "--answer", "1")
+        self.assertNotIn("message", cli("lesson.py", "--pause", "Judge"))
+        self.assertIn("관찰한 사실", cli("lesson.py", "--explain")["message"])
         self.assertEqual(cli("progress.py")["waiting"], "Judge")
-        self.assertIsNone(cli("lesson.py", "--answer", "2")["waiting"])
+        self.assertEqual(cli("lesson.py", "--skip", "Judge")["outcome"], "skipped")
         self.assertNotIn("waiting", cli("progress.py"))
 
     def test_invalid_marker_cannot_be_overwritten(self):

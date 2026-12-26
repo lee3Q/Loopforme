@@ -113,7 +113,7 @@ class HintTest(unittest.TestCase):
         self.offer()
         lesson(self.folder, pause="Judge")
         self.assertFalse(loop(self.folder, {})["can_execute"])
-        lesson(self.folder, answer="2")
+        lesson(self.folder, explained="Judge")
         self.assertEqual(self.state, loop(self.folder, {}))
         self.assertNotIn("pick", self.state["hint"])
         self.assertFalse(self.state["decisions"])
