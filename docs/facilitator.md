@@ -13,6 +13,7 @@
 
 [저장소 ZIP](https://github.com/lee3Q/Loopforme/archive/refs/heads/main.zip)을 풀어 `docs/demos` 아래 HTML을 브라우저에서 엽니다. 참가자 ZIP에는 진행자 화면이 들어 있지 않습니다.
 
+- 먼저 [실습 받기 화면](demos/start.html)을 띄웁니다. QR은 이 저장소의 첫 화면으로 연결됩니다. 노트북에서는 화면에 나온 주소를 입력하고 맨 위의 참가자용 ZIP을 받으면 됩니다.
 - [진행 화면](demos/workshop.html)에서 ← →로 넘기고 F로 전체 화면을 켭니다. 시각 맞추기는 한국 시각 14시 30분부터 17시까지입니다. [실습 시작](demos/workshop.html#5)에서 수동으로 진행해도 됩니다.
 - [공지 시연](demos/notice.html)은 합성 공지의 실제 검사 결과를 재생합니다. 모집 공지에서 링크까지 없어진 순간 멈추고 채택할지 묻습니다. 저장소 루트에서 `python3 -B skills/loopforme/field.py --demo`로 재현합니다.
 - [납기 시연](demos/deadline.html)은 앞선 네 건을 맞히고도 콜론에서 실패하는 예입니다. 날짜가 보이면 답을 먼저 듣습니다. `python3 -B docs/demos/deadline.py --step`으로 한 장씩 재현합니다.

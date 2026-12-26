@@ -61,7 +61,7 @@ cd Loopforme
 
 ## 진행자와 개발자
 
-[90분 진행 순서](docs/facilitator.md) · [메일 예시](docs/scenario.md) · [실습 코치](skills/loopforme/SKILL.md) · [실행과 판정 규칙](skills/loopforme/FIELD.md)
+[프로젝터용 QR 화면](docs/demos/start.html) · [90분 진행 순서](docs/facilitator.md) · [메일 예시](docs/scenario.md) · [실습 코치](skills/loopforme/SKILL.md) · [실행과 판정 규칙](skills/loopforme/FIELD.md)
 
 저장소 루트에서 아래 명령으로 공지 예시를 실행합니다. 링크를 전부 지웠을 때 기존 모집 공지에서 무슨 일이 생기는지 먼저 확인하세요. 합성 입력만 쓰며 발송하지 않습니다.
 
