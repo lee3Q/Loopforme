@@ -2,22 +2,27 @@
 
 OOO Seed 1기에서 쓰는 90분 실습입니다. 지난주에 두 번 고쳐 준 일 하나를 가져오세요. 평소 방식으로 한 건을 처리하고 어디를 바꿀지, 내일도 그 방법을 쓸지 직접 결정합니다.
 
-**[참가자용 Loop4Me.zip 바로 받기](https://github.com/lee3Q/Loopforme/raw/refs/heads/main/dist/Loop4Me.zip)**　·　[참가자 안내](docs/quickstart.md)　·　[한 장 기록지 PDF](docs/종이-기록지.pdf)　·　[진행자 안내](docs/facilitator.md)
+**[실습 시작 · 설치 문장과 실행 명령 복사](https://lee3q.github.io/ooo-seed-notes/start/)**　·　[터미널 한 줄 설치](https://lee3q.github.io/ooo-seed-notes/start/#terminal)　·　[진행자 안내](docs/facilitator.md)
 
 ## 처음이라면
 
-1. 위 ZIP을 풀고 **`README.md`, `skills`, `install.py`가 함께 보이는 폴더**를 Codex 또는 Claude Code에서 엽니다. 따로 설치할 필요가 없습니다.
-2. 새 대화에 한 줄만 입력하세요.
+**1.** 아래 문장을 평소 쓰는 Codex나 Claude Code 대화창에 붙여 넣으세요.
+
+```text
+https://github.com/lee3Q/Loopforme 에 있는 Loop4Me 스킬을 지금 쓰는 도구에 개인용으로 설치해 줘. 기존 설치는 덮어쓰지 말고, 설치를 확인한 뒤 새 대화에서 쓸 명령을 알려 줘.
+```
+
+**2.** 설치가 끝나면 **새 대화**에 사용하는 도구의 명령을 하나만 입력하세요.
 
 | Codex | Claude Code |
 |---|---|
-| `$loop4me` | `/loop4me` |
+| `$loopforme` | `/loopforme` |
 
 이전 대화에서 직접 고른 대목을 가져올지, 새 업무로 시작할지 묻습니다. 이미 할 일이 있으면 이렇게 바로 적으세요.
 
-> $loop4me 회의에서 제안만 한 걸 AI가 결정 사항으로 적어요. 지난주에도 제가 고쳤어요.
+> $loopforme 회의에서 제안만 한 걸 AI가 결정 사항으로 적어요. 지난주에도 제가 고쳤어요.
 
-막히면 “방법 두 개만 보여 주세요”라고 하세요. 호출이 안 되거나 예전 복습 문제가 뜨면 같은 폴더에서 새 대화를 열고 아래 문장을 넣으세요.
+막히면 “방법 두 개만 보여 주세요”라고 하세요. 명령이 안 보이면 도구를 다시 여세요. 기존 설치와 충돌하면 지우지 말고 [참가자 ZIP](https://github.com/lee3Q/Loopforme/raw/refs/heads/main/dist/Loop4Me.zip)을 풀어 `README.md`, `skills`, `install.py`가 보이는 폴더를 여세요. [프로젝트로 여는 방법](docs/quickstart.md)을 따르거나 이 폴더의 새 대화에 아래 문장을 넣으세요.
 
 > 지금 연 폴더의 skills/loopforme/SKILL.md를 읽고 그 현장판으로 실습을 시작해 줘. 질문은 한 번에 하나만 해 줘.
 
@@ -37,20 +42,20 @@ OOO Seed 1기에서 쓰는 90분 실습입니다. 지난주에 두 번 고쳐 �
 
 “여기까지 하자”라고 말하세요. 저장은 선택입니다. 결정과 이유는 `ADR.md`, 다음에 할 일은 `LOOP.md`로 미리 보고, 개인 폴더와 내용을 확인한 뒤 원하는 파일만 승인하세요. 새 대화에서 실제 저장한 경로를 지정하면 이어갈 수 있습니다.
 
-> $loop4me 실습결과/ADR.md와 실습결과/LOOP.md를 읽고 다음에 할 일 하나만 알려 줘.
+> $loopforme 실습결과/ADR.md와 실습결과/LOOP.md를 읽고 다음에 할 일 하나만 알려 줘.
 
-ZIP의 `공유-한장.html`을 두 번 클릭하면 브라우저에서 직접 쓸 수 있습니다. 수업이 끝나면 **내 기록 저장**을 누르세요. [Markdown 양식](docs/공유-한장.md)도 있습니다.
+[결과 한 장](https://github.com/lee3Q/Loopforme/raw/refs/heads/main/docs/공유-한장.html)을 받아 두 번 클릭하면 브라우저에서 직접 쓸 수 있습니다. 수업이 끝나면 **내 기록 저장**을 누르세요. [Markdown 양식](docs/공유-한장.md)과 [종이 기록지](docs/종이-기록지.pdf)도 있습니다.
 
 ## 저장소로 시작하거나 개인 설치하기
 
-이미 복제했다면 저장소 루트에서 위와 똑같이 시작합니다. 두 도구에서 별칭 `$loopforme`, `/loopforme`도 씁니다. Python 3.10 이상을 권장합니다. Python을 쓸 수 없으면 대화와 기록지로 진행하고 검사하지 못한 항목을 표시합니다. Ouroboros 설치는 필요 없습니다.
+이미 복제했다면 저장소 루트에서 위와 똑같이 시작합니다. 이 폴더에서는 `$loop4me`와 `/loop4me`도 쓸 수 있습니다. Python 3.10 이상을 권장합니다. Python을 쓸 수 없으면 대화와 기록지로 진행하고 검사하지 못한 항목을 표시합니다. Ouroboros 설치는 필요 없습니다.
 
 ```sh
 git clone https://github.com/lee3Q/Loopforme.git
 cd Loopforme
 ```
 
-어느 폴더에서나 쓰고 싶으면 사용하는 도구의 대화창에 “https://github.com/lee3Q/Loopforme 를 이 도구에 개인 설치해 줘”라고 요청하거나, 위 폴더에서 해당하는 명령 한 줄만 실행하세요.
+위 폴더에서 사용할 도구의 명령 한 줄만 실행하면 어느 폴더에서나 쓸 수 있습니다. 이미 AI가 설치했다면 이 단계는 건너뛰세요.
 
 | 도구 | 개인 설치 | 이후 새 대화에서 호출 |
 |---|---|---|
@@ -61,7 +66,7 @@ cd Loopforme
 
 ## 진행자와 개발자
 
-[프로젝터용 QR 화면](docs/demos/start.html) · [90분 진행 순서](docs/facilitator.md) · [메일 예시](docs/scenario.md) · [실습 코치](skills/loopforme/SKILL.md) · [실행과 판정 규칙](skills/loopforme/FIELD.md)
+[설치 문장과 명령 복사](https://lee3q.github.io/ooo-seed-notes/start/) · [90분 진행 순서](docs/facilitator.md) · [메일 예시](docs/scenario.md) · [실습 코치](skills/loopforme/SKILL.md) · [실행과 판정 규칙](skills/loopforme/FIELD.md)
 
 저장소 루트에서 아래 명령으로 공지 예시를 실행합니다. 링크를 전부 지웠을 때 기존 모집 공지에서 무슨 일이 생기는지 먼저 확인하세요. 합성 입력만 쓰며 발송하지 않습니다.
 

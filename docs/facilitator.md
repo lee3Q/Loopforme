@@ -4,16 +4,16 @@
 
 ## 시작 전
 
-- [참가자 ZIP](../dist/Loop4Me.zip)을 내려받아 압축을 풉니다. `README.md`와 `skills`가 함께 보이는 폴더를 엽니다. Codex의 새 대화에 `$loop4me`, Claude Code에는 `/loop4me`를 입력합니다. 이전 대화 발췌와 새 업무가 보이면 준비된 겁니다.
+- 참가자가 노트북으로 [실습 시작](https://lee3q.github.io/ooo-seed-notes/start/)을 열고 **설치 문장 복사**를 눌러 쓰던 도구에 붙여 넣습니다. 직접 설치하려면 [터미널 한 줄 설치](https://lee3q.github.io/ooo-seed-notes/start/#terminal)에서 명령을 복사합니다. 둘 중 하나만 하세요. 설치 후 새 대화에서 Codex는 `$loopforme`, Claude Code는 `/loopforme`를 입력합니다.
 - 가져올 수 있는 자료의 범위를 소속 조직 기준으로 확인합니다. 선택 발췌만 받고 전체 대화 폴더나 고객 원본은 받지 않습니다. 실습 진행자는 개인 폴더를 수집하지 않습니다.
 - 다음 업무 방법을 바꿀 때는 처음 입력 A, 다른 입력 B, 원래 잘되던 입력 R을 준비하고 새 사례 C는 참가자가 보관합니다. 예시를 시연한다면 참가자에게 A만 먼저 보여 주세요. 이미 본 예제나 정답표를 최종 시험이라고 부르지 않습니다.
-- [한 장 기록지](종이-기록지.pdf)를 인쇄하거나, 참가자 ZIP의 `공유-한장.html`을 브라우저에서 엽니다. [참가자 안내](quickstart.md)와 [전체 시나리오](scenario.md)를 열어 둡니다.
+- [한 장 기록지](종이-기록지.pdf)를 인쇄하거나, [결과 한 장](https://github.com/lee3Q/Loopforme/raw/refs/heads/main/docs/공유-한장.html)을 받아 브라우저에서 엽니다. [참가자 안내](quickstart.md)와 [전체 시나리오](scenario.md)를 열어 둡니다.
 
 ## 시연과 진행 화면
 
 [저장소 ZIP](https://github.com/lee3Q/Loopforme/archive/refs/heads/main.zip)을 풀어 `docs/demos` 아래 HTML을 브라우저에서 엽니다. 참가자 ZIP에는 진행자 화면이 들어 있지 않습니다.
 
-- 먼저 [실습 받기 화면](demos/start.html)을 띄웁니다. QR은 이 저장소의 첫 화면으로 연결됩니다. 노트북에서는 화면에 나온 주소를 입력하고 맨 위의 참가자용 ZIP을 받으면 됩니다.
+- [OOO Seed 공지](https://lee3q.github.io/ooo-seed-notes/) 첫 화면의 **Loop4Me 실습 시작**을 누릅니다. [설치 화면](https://lee3q.github.io/ooo-seed-notes/start/)을 띄워 설치 문장과 새 대화에서 쓸 명령을 짚습니다. 같은 화면을 [오프라인](demos/start.html)으로 열 수도 있습니다.
 - [진행 화면](demos/workshop.html)에서 ← →로 넘기고 F로 전체 화면을 켭니다. 시각 맞추기는 한국 시각 14시 30분부터 17시까지입니다. [실습 시작](demos/workshop.html#5)에서 수동으로 진행해도 됩니다.
 - [공지 시연](demos/notice.html)은 합성 공지의 실제 검사 결과를 재생합니다. 모집 공지에서 링크까지 없어진 순간 멈추고 채택할지 묻습니다. 저장소 루트에서 `python3 -B skills/loopforme/field.py --demo`로 재현합니다.
 - [납기 시연](demos/deadline.html)은 앞선 네 건을 맞히고도 콜론에서 실패하는 예입니다. 날짜가 보이면 답을 먼저 듣습니다. `python3 -B docs/demos/deadline.py --step`으로 한 장씩 재현합니다.
@@ -57,6 +57,6 @@ Harvest를 선택하면 참가자가 고른 발췌를 확인합니다. 예전 �
 
 ## 진행 중 복구
 
-- 호출이 안 되면 프로젝트 루트를 다시 열고 SKILL.md 직접 읽기 경로를 씁니다. 저장이 실패하면 성공으로 표시하지 말고, 새 개인 폴더와 권한을 확인합니다. 비공개 파일을 공용 위치로 이동하지 않습니다.
+- 호출이 안 되면 도구를 다시 엽니다. 기존 설치와 충돌하면 [예비 ZIP](../dist/Loop4Me.zip)을 풀고 [참가자 안내](quickstart.md)를 따라 프로젝트로 엽니다. 저장이 실패하면 성공으로 표시하지 말고, 새 개인 폴더와 권한을 확인합니다. 비공개 파일을 공용 위치로 이동하지 않습니다.
 - 평가가 충돌하면 두 평가의 인용과 같은 입력 여부부터 확인합니다. 신뢰할 수 있는 필수 위반은 기각하고 판단할 수 없는 부분은 보류합니다. 성공할 때까지 기준을 느슨하게 만들지 않습니다.
 - 발표는 선택입니다. 발표자가 직접 가린 요약만 사용합니다. 마지막에는 “새 업무에서 다시 확인할 한 가지”를 말하게 합니다. 개인 사례 하나로 공통 스킬을 갱신하지 않습니다.
