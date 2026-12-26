@@ -33,7 +33,7 @@ class ProgressTest(unittest.TestCase):
             self.assertEqual(stage.read_text(), "다른 실습의 초안")
 
     def test_schedule_and_resume_after_every_stage(self):
-        guide = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        guide = (SKILL / "PROTOCOL.md").read_text(encoding="utf-8")
         state = self.cli()
         self.assertFalse(self.folder.exists())
         elapsed = 0

@@ -3,11 +3,7 @@
 import json
 import sys
 
-WELCOME = (
-    "안녕하세요! Loopforme 실습 코치예요. 실제 업무 한 건을 설계하고 실행한 뒤 개선해 봐요.\n\n"
-    "① 직접 고른 이전 대화 발췌 가져오기(Harvest)\n② 새 업무로 시작하기\n\n"
-    "어느 쪽으로 시작할까요? 이미 할 업무가 있다면 바로 말씀해 주세요."
-)
+WELCOME = '안녕하세요! Loopforme 실습 코치예요. 준비됐어요. 시작할 때 업무 한 건만 알려 주세요.\n제가 비교 기준을 설계하고, 한 곳만 바꿔 실행한 뒤 개선됐는지 함께 볼게요.\n\n① 직접 고른 이전 대화 발췌 가져오기(Harvest)\n② 새 업무로 시작하기\n③ 예시로 바로 해보기\n\n어떤 일로 한 바퀴 돌려 볼까요?'
 FIELDS = (("request", "원래 요청"), ("result", "AI 결과"), ("edit", "사람이 고친 부분"))
 
 
@@ -26,8 +22,30 @@ def route(fit, confirmed=False):
     return {"step":fit, "message":options[fit], "needs_edit":fit in ("case", "system")}
 
 
-def intake(*, fit=None, lesson=None, completed=(), concept=None, action=None, history=None, task="",
+MENU = {
+    "1": ("process", "과정 검사 · 꼭 거쳐야 할 단계 하나를 찾아요."),
+    "2": ("compare", "후보 비교 · 다른 장점을 가진 방법 하나를 더 비교해요."),
+    "3": ("reuse", "재사용 · 다음에도 쓸 규칙 한 줄을 다른 사례로 확인해요."),
+}
+
+
+def followup(choice=None):
+    """기본 완료 후에만 호출. 선택은 실행이나 쓰기 승인이 아니다."""
+    if choice is None:
+        return {"step": "done", "message": "기본 실습은 여기서 끝이에요. 더 해보고 싶을 때만 하나를 골라 주세요.\n"
+                + "\n".join(f"{k}. {v[1]}" for k, v in MENU.items())}
+    if str(choice) in MENU:
+        mode, message = MENU[str(choice)]
+        return {"step": "offer", "extension": mode, "message": message}
+    return {"step": "done", "message": "여기서 마칠게요."}
+
+
+def intake(*, finished=False, choice=None, fit=None, lesson=None, completed=(), concept=None, action=None, history=None, task="",
            excerpt="", request="", result="", edit="", confirmed=False):
+    if finished is True:
+        return followup(choice)
+    if history == "example":
+        return {"step": "prepare", "message": "가상 회의록으로 해볼게요. ‘화요일 출시를 제안했다. 금요일에 다시 논의하기로 했다.’ 제안을 확정으로 쓰지 않고 다음 논의 날짜를 남기는 요약을 만들어 볼까요?"}
     if fit is not None:
         return route(fit, confirmed)
     missing = ("", "미확인", "미정", "없음", "모름", "unknown")
