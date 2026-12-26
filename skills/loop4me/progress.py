@@ -6,6 +6,11 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+if __package__:
+    from .lesson import pending
+else:
+    from lesson import pending
+
 STAGES = (
     ("업무 선택", 10, "다시 해 볼 반복 업무 하나를 고르세요."),
     ("기존 실행과 기록", 15, "목표와 기준, 실행 구조를 확인하고 기존 방식으로 실행해 결과를 기록하세요."),
@@ -50,6 +55,11 @@ def progress(folder, finish=None):
     decision = private / "edit.json"
     if private.is_symlink() or decision.is_symlink():
         raise ValueError("수정 기록의 심볼릭 링크는 사용할 수 없습니다.")
+    node = pending(folder)
+    if node:
+        if finish is not None:
+            raise ValueError(f"{node} 이해 확인을 먼저 마치세요.")
+        return dict(current, waiting=node, stage=node, next_action=f"{node}에서 막힌 부분부터 예로 다시 살펴보세요.")
     if decision.exists():
         saved = json.loads(decision.read_text(encoding="utf-8"))
         if saved.get("mode") == "기존 유지":

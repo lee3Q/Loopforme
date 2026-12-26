@@ -3,11 +3,16 @@
 import json
 import sys
 
+if __package__:
+    from .lesson import INTRO
+else:
+    from lesson import INTRO
+
 FIRST = "다시 해보고 싶은 업무를 AI와 진행한 대화가 있나요?"
 FIELDS = (("request", "원래 요청"), ("result", "AI 결과"), ("edit", "사람이 고친 부분"))
 
 
-def intake(history=None, task="", excerpt="", request="", result="", edit="", confirmed=False):
+def intake(history=None, task="", excerpt="", request="", result="", edit="", confirmed=False, introduced=False):
     if history is None:
         return {"step": "history", "message": FIRST}
     if history == "yes":
@@ -25,9 +30,10 @@ def intake(history=None, task="", excerpt="", request="", result="", edit="", co
     elif history not in ("none", "unknown", "skip"):
         raise ValueError("history 값을 확인하세요.")
 
+    intro = "" if introduced is True else INTRO + "\n\n"
     if task.strip() in ("", "미확인", "미정", "없음", "모름", "unknown"):
-        return {"step": "task", "message": "최근 두 번 설명한 일이나 직접 고친 결과 중 무엇을 다시 해볼까요?"}
-    return {"step": "prepare", "message": f"‘{task.strip()}’ 업무의 평가 기준과 실행 설계를 먼저 정할게요."}
+        return {"step": "task", "message": intro + "어떤 업무를 이렇게 반복해 보고 싶으세요? 아직 떠오르지 않으면 최근 두 번 설명한 일이나 직접 고친 결과를 떠올려 보세요."}
+    return {"step": "prepare", "message": intro + f"‘{task.strip()}’에서 첫 번째로 해 볼 한 건은 뭘까요?"}
 
 
 if __name__ == "__main__":

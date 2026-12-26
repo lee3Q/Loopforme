@@ -40,7 +40,8 @@ def summary(value, runs):
 
 
 def handoff(folder, data):
-    progress(folder)
+    if progress(folder).get("waiting"):
+        raise ValueError("이해 확인을 먼저 마치세요.")
     private = folder / "loop4me-private"
     if private.stat().st_mode & 0o077:
         raise ValueError("비공개 폴더 권한을 확인하세요.")

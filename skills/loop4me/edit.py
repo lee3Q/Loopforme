@@ -9,10 +9,12 @@ from copy import deepcopy
 from pathlib import Path
 
 if __package__:
+    from .lesson import pending
     from .criteria import known
     from .design import write_new
     from .progress import progress
 else:
+    from lesson import pending
     from criteria import known
     from design import write_new
     from progress import progress
@@ -50,6 +52,8 @@ def apply_change(original, change):
 
 
 def edit(folder, data):
+    if pending(folder):
+        raise ValueError("이해 확인을 먼저 마치세요.")
     stage = progress(folder)["completed"]
     if not isinstance(data, dict) or data.get("confirmed") is not True:
         raise ValueError("참가자의 선택을 확인하세요.")

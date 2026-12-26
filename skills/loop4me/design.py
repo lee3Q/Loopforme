@@ -8,8 +8,10 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 if __package__:
+    from .lesson import pending
     from .criteria import known
 else:
+    from lesson import pending
     from criteria import known
 
 ORIGINS = ("기존 피드백", "AI 추가 제안", "참가자")
@@ -64,6 +66,9 @@ def design(folder, data):
     private = folder / "loop4me-private"
     if private.is_symlink() or (private.exists() and private.stat().st_mode & 0o077):
         raise ValueError("본인만 접근 가능한 비공개 폴더를 사용하세요.")
+    node = pending(folder)
+    if node:
+        return dict(can_execute=False, step="lesson", message=f"{node}에서 막힌 부분부터 다시 볼게요.")
     version = 0
     while True:
         path = private / f"design-v{version + 1}.json"
