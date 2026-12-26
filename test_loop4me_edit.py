@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from skills.loop4me.edit import apply_change, compare, edit
-from skills.loop4me.progress import progress
-from skills.loop4me.record import save
+from skills.loopforme.edit import apply_change, compare, edit
+from skills.loopforme.progress import progress
+from skills.loopforme.record import save
 
 
 class EditTest(unittest.TestCase):
@@ -42,7 +42,7 @@ class EditTest(unittest.TestCase):
                     self.assertEqual(original[target], ["본문 및 부록", "제목"])
 
     def test_keep_cli_resume_without_fake_steps(self):
-        script = Path(__file__).parent / "skills/loop4me/edit.py"
+        script = Path(__file__).parent / "skills/loopforme/edit.py"
         output = subprocess.check_output([sys.executable, "-B", script, self.folder],
                                          input=json.dumps(self.base), text=True)
         self.assertEqual(json.loads(output)["adopted"], self.base["original"])

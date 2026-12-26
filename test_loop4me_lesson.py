@@ -7,14 +7,14 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from practice_fixture import confirm_design
-from skills.loop4me.design import design
-from skills.loop4me.edit import edit
-from skills.loop4me.handoff import handoff
-from skills.loop4me.intake import intake
-from skills.loop4me.lesson import INTRO, lesson, pending
-from skills.loop4me.loop import loop
-from skills.loop4me.progress import progress
-from skills.loop4me.record import save
+from skills.loopforme.design import design
+from skills.loopforme.edit import edit
+from skills.loopforme.handoff import handoff
+from skills.loopforme.intake import intake
+from skills.loopforme.lesson import INTRO, lesson, pending
+from skills.loopforme.loop import loop
+from skills.loopforme.progress import progress
+from skills.loopforme.record import save
 
 
 class LessonTest(unittest.TestCase):
@@ -43,7 +43,7 @@ class LessonTest(unittest.TestCase):
         self.assertIn("마감일이 빠졌어요", INTRO)
         self.assertIn("원래 검색어를 유지", INTRO)
         self.assertIn("첫 번째를 기각해도 두 번째를 시험", INTRO)
-        from skills.loop4me.loop import QUESTIONS
+        from skills.loopforme.loop import QUESTIONS
         self.assertEqual(QUESTIONS["stop"][0], "실험 종료 조건")
         self.assertNotIn("Gate", QUESTIONS["stop"][0])
 
@@ -112,7 +112,7 @@ class LessonTest(unittest.TestCase):
 
     def test_resume_cli_across_processes(self):
         def cli(script, *args):
-            path = Path(__file__).parent / "skills/loop4me" / script
+            path = Path(__file__).parent / "skills/loopforme" / script
             return json.loads(subprocess.check_output([sys.executable, "-B", path, self.folder, *args]))
         self.assertIsNone(cli("lesson.py")["waiting"])
         self.assertFalse(self.folder.exists())

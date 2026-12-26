@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from skills.loop4me.progress import progress
+from skills.loopforme.progress import progress
 
-SKILL = Path(__file__).parent / "skills/loop4me"
+SKILL = Path(__file__).parent / "skills/loopforme"
 
 
 class ProgressTest(unittest.TestCase):

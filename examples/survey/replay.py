@@ -8,7 +8,7 @@ from research import read_survey
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from skills.loop4me import agreement, criteria, design, edit, gate, loop, progress, record
+from skills.loopforme import agreement, criteria, design, edit, gate, loop, progress, record
 
 RULES = {
     "응답률": ("개선", "근거가 있는 응답률을 표시", "응답률 누락"),

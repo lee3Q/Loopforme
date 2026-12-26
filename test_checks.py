@@ -5,7 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from skills.loop4me.build_checks import build, validate
+from skills.loopforme.build_checks import build, validate
 
 
 class GeneratedChecks(unittest.TestCase):

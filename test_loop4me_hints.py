@@ -4,9 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from skills.loop4me.design import design
-from skills.loop4me.lesson import lesson
-from skills.loop4me.loop import loop
+from skills.loopforme.design import design
+from skills.loopforme.lesson import lesson
+from skills.loopforme.loop import loop
 
 OPTIONS = {
     "Judge": ["요청서와 메일의 기한을 직접 대조한다", "날짜를 코드로 대조하고 애매하면 직접 본다"],

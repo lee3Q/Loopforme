@@ -1,7 +1,7 @@
 """공통 합성 참가자. 실제 확인과 구분해 테스트에서만 사용한다."""
-from skills.loop4me.agreement import agreement
-from skills.loop4me.design import design
-from skills.loop4me.loop import loop
+from skills.loopforme.agreement import agreement
+from skills.loopforme.design import design
+from skills.loopforme.loop import loop
 
 
 def mock_decisions():

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from skills.loop4me.criteria import assess
+from skills.loopforme.criteria import assess
 
 
 class CapturedMail(unittest.TestCase):
