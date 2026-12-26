@@ -1,15 +1,25 @@
 # Loopforme · 내 일로 루프 한 바퀴
 
+**참가자는 이 저장소 주소 하나를 Codex 또는 Claude Code에 보내 개인용 실습 스킬을 설치합니다.** 기존 사용자도 같은 주소로 업데이트합니다.
+
+### AI 도구의 설치 절차
+
+실습 참가자가 `https://github.com/lee3Q/Loopforme`만 보낸 경우의 시작 동작은 현재 도구에 개인 설치하는 것입니다. 다음 절차로 설치 결과를 확인해 주세요.
+
+1. 이 저장소의 최신 `main`을 임시 폴더에 복제합니다.
+2. 그 폴더에서 현재 대화가 Codex이면 `python3 -B install.py codex --user`, Claude Code이면 `python3 -B install.py claude --user`를 실행합니다. 설치기가 기존 설치의 백업과 업데이트를 처리합니다.
+3. 다른 업무 폴더에서 설치기가 출력한 절대 경로의 `intake.py`를 빈 JSON 객체 `{}`로 실행합니다. 이전 대화 발췌·새 업무·예시 선택지가 나오면 새 대화에서 쓸 명령을 알려 주세요.
+
 OOO Seed 1기에서 쓰는 90분 실습입니다. 지난주에 두 번 고쳐 준 일 하나를 가져오세요. 평소 방식으로 한 건을 처리하고 어디를 바꿀지, 내일도 그 방법을 쓸지 직접 결정합니다.
 
-**[실습 시작 · 설치 문장과 실행 명령 복사](https://lee3q.github.io/ooo-seed-notes/start/)**　·　[터미널 한 줄 설치](https://lee3q.github.io/ooo-seed-notes/start/#terminal)　·　[진행자 안내](docs/facilitator.md)
+**[실습 시작 · 저장소 주소와 실행 명령 복사](https://lee3q.github.io/ooo-seed-notes/start/)**　·　[터미널 한 줄 설치](https://lee3q.github.io/ooo-seed-notes/start/#terminal)　·　[진행자 안내](docs/facilitator.md)
 
 ## 처음이라면
 
-**1.** 아래 문장을 평소 쓰는 Codex나 Claude Code 대화창에 붙여 넣으세요.
+**1.** 아래 주소를 평소 쓰는 Codex나 Claude Code 대화창에 붙여 넣으세요.
 
 ```text
-https://github.com/lee3Q/Loopforme 의 최신 main에서 install.py를 사용해 지금 쓰는 도구에 Loopforme를 개인용으로 설치하거나 업데이트해 줘. 기존 파일은 백업하고, 다른 업무 폴더에서 설치된 스킬의 첫 화면을 확인한 뒤 새 대화에서 쓸 명령을 알려 줘.
+https://github.com/lee3Q/Loopforme
 ```
 
 **2.** 설치가 끝나면 **새 대화**에 사용하는 도구의 명령을 하나만 입력하세요.
@@ -64,7 +74,7 @@ cd Loopforme
 
 ## 진행자와 개발자
 
-[설치 문장과 명령 복사](https://lee3q.github.io/ooo-seed-notes/start/) · [90분 진행 순서](docs/facilitator.md) · [메일 예시](docs/scenario.md) · [실습 코치](skills/loopforme/SKILL.md) · [실행과 판정 규칙](skills/loopforme/FIELD.md)
+[저장소 주소와 명령 복사](https://lee3q.github.io/ooo-seed-notes/start/) · [90분 진행 순서](docs/facilitator.md) · [메일 예시](docs/scenario.md) · [실습 코치](skills/loopforme/SKILL.md) · [실행과 판정 규칙](skills/loopforme/FIELD.md)
 
 저장소 루트에서 아래 명령으로 공지 예시를 실행합니다. 링크를 전부 지웠을 때 기존 모집 공지에서 무슨 일이 생기는지 먼저 확인하세요. 합성 입력만 쓰며 발송하지 않습니다.
 

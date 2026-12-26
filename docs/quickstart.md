@@ -8,7 +8,7 @@ OOO Seed 1기　2026.12.27　뷰티셀렉션　15:00–16:30
 
 ## 첫 3분
 
-1. [실습 시작 페이지](https://lee3q.github.io/ooo-seed-notes/start/)에서 설치 문장을 복사해 사용하는 도구에 붙여 넣으세요.
+1. [실습 시작 페이지](https://lee3q.github.io/ooo-seed-notes/start/)에서 저장소 주소를 복사해 사용하는 도구에 붙여 넣으세요.
 2. 새 대화에서 Codex는 `$loopforme`, Claude Code는 `/loopforme`를 입력하세요.
 3. 이전 대화 발췌, 새 업무, 예시 중 하나를 고르는 화면이 보이면 준비됐습니다.
 
