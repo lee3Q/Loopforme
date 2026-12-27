@@ -1,0 +1,145 @@
+{
+  "task": "회의 후속 조치 목록",
+  "version": "9e8e0aeadae33858d18e46711483a4180e8108a5d56297dbaab71701e5c990cb",
+  "source": {
+    "meeting": "제품 출시 준비",
+    "notes": [
+      {
+        "id": "A1",
+        "kind": "action",
+        "text": "도움말 초안 공유",
+        "owner": "수진",
+        "due": "금요일"
+      },
+      {
+        "id": "D1",
+        "kind": "decision",
+        "text": "베타는 기존 고객에게 먼저 공개",
+        "owner": null,
+        "due": null
+      },
+      {
+        "id": "A2",
+        "kind": "action",
+        "text": "영문 화면 문구 확인",
+        "owner": "태오",
+        "due": null
+      },
+      {
+        "id": "A3",
+        "kind": "action",
+        "text": "문의 대응 순서 정리",
+        "owner": null,
+        "due": "다음 회의 전"
+      }
+    ]
+  },
+  "criteria": {
+    "scope": "조치 ID가 원문과 일치하고 중복이나 결정 사항이 없다.",
+    "what_who": "각 조치의 내용과 담당자가 원문과 일치한다. 미정은 미정으로 쓴다.",
+    "when": "각 조치의 기한이 원문과 일치한다. 미정은 미정으로 쓴다."
+  },
+  "policy": {
+    "max_rounds": 4,
+    "stall_rounds": 0,
+    "oscillation": true,
+    "stop_on_drop": false
+  },
+  "candidate": {
+    "include_undated": true
+  },
+  "change": "조치 포함 조건에서 기한 필터를 풀고, 비어 있는 기한은 미정으로 표시한다.",
+  "stage": "finished",
+  "rounds": [
+    {
+      "round": 1,
+      "candidate": {
+        "include_undated": false
+      },
+      "change": "초기 버전",
+      "output": [
+        {
+          "id": "A1",
+          "action": "도움말 초안 공유",
+          "owner": "수진",
+          "due": "금요일"
+        },
+        {
+          "id": "A3",
+          "action": "문의 대응 순서 정리",
+          "owner": "미정",
+          "due": "다음 회의 전"
+        }
+      ],
+      "trace_checks": [],
+      "checks": [
+        {
+          "id": "scope",
+          "pass": false,
+          "evidence": "기준 ID ['A1', 'A2', 'A3'], 출력 ID ['A1', 'A3'], 누락 ['A2'], 추가 [], 중복 []"
+        },
+        {
+          "id": "what_who",
+          "pass": false,
+          "evidence": "A2.action 원문=영문 화면 문구 확인, 출력=None / A2.owner 원문=태오, 출력=None"
+        },
+        {
+          "id": "when",
+          "pass": false,
+          "evidence": "A2.due 원문=미정, 출력=None"
+        }
+      ],
+      "score": 0,
+      "gate": "continue"
+    },
+    {
+      "round": 2,
+      "candidate": {
+        "include_undated": true
+      },
+      "change": "조치 포함 조건에서 기한 필터를 풀고, 비어 있는 기한은 미정으로 표시한다.",
+      "output": [
+        {
+          "id": "A1",
+          "action": "도움말 초안 공유",
+          "owner": "수진",
+          "due": "금요일"
+        },
+        {
+          "id": "A2",
+          "action": "영문 화면 문구 확인",
+          "owner": "태오",
+          "due": "미정"
+        },
+        {
+          "id": "A3",
+          "action": "문의 대응 순서 정리",
+          "owner": "미정",
+          "due": "다음 회의 전"
+        }
+      ],
+      "trace_checks": [],
+      "checks": [
+        {
+          "id": "scope",
+          "pass": true,
+          "evidence": "기준 ID ['A1', 'A2', 'A3'], 출력 ID ['A1', 'A2', 'A3'], 누락 [], 추가 [], 중복 []"
+        },
+        {
+          "id": "what_who",
+          "pass": true,
+          "evidence": "['A1', 'A2', 'A3']에서 해당 필드가 원문과 일치"
+        },
+        {
+          "id": "when",
+          "pass": true,
+          "evidence": "['A1', 'A2', 'A3']에서 해당 필드가 원문과 일치"
+        }
+      ],
+      "score": 3,
+      "gate": "accepted"
+    }
+  ],
+  "waiting": null,
+  "reason": "accepted"
+}

@@ -19,7 +19,7 @@ class InstallTest(unittest.TestCase):
                 message = install(client)
                 self.assertIn("이미", message)
                 self.assertIn(COMMANDS[client], message)
-                self.assertIn("① 지난 대화로 시작하기", message)
+                self.assertIn("실습할 업무", message)
                 self.assertEqual(entry.read_text(encoding="utf-8"), content)
 
     def test_legacy_command_never_copies_or_replaces_files(self):
@@ -48,7 +48,6 @@ class InstallTest(unittest.TestCase):
         import json
         from unittest.mock import patch
         from install import install_user
-        from skills.loopforme.intake import WELCOME
 
         for client, env in (("codex", "CODEX_HOME"), ("claude", "CLAUDE_CONFIG_DIR")):
             with self.subTest(client=client), TemporaryDirectory() as tmp:
@@ -59,21 +58,20 @@ class InstallTest(unittest.TestCase):
                     message = install_user(client)
                     self.assertIn("설치 완료", message)
                     self.assertIn(COMMANDS[client], message)
-                    self.assertIn("① 지난 대화로 시작하기", message)
+                    self.assertIn("실습할 업무", message)
                     target = home / "skills" / "loopforme"
-                    self.assertEqual({p.name for p in target.iterdir()},
-                                     {"SKILL.md", "FIELD.md", "PROTOCOL.md", "PRACTICE.md", "sample.json"} | {p.name for p in (ROOT / "skills/loopforme").glob("*.py")})
+                    self.assertEqual({str(p.relative_to(target)) for p in target.rglob("*") if p.is_file()}, set(FILES))
                     self.assertIn("name: loopforme", (target / "SKILL.md").read_text())
                     (target / "local.txt").write_text("기존 개인 파일")
                     self.assertIn("이미", install_user(client))
                     self.assertFalse((home / "loopforme-backups").exists())
                     self.assertEqual((target / "local.txt").read_text(), "기존 개인 파일")
-                    result = subprocess.check_output([sys.executable, "-B", target / "intake.py"],
-                                                     cwd=work, text=True, input="{}")
-                    self.assertEqual(json.loads(result), {"step": "onboarding", "message": WELCOME})
-                    for part in ("① 지난 대화로 시작하기", "② 내 업무로 시작하기", "③ 예시로 바로 해보기"):
-                        self.assertIn(part, WELCOME)
-                    self.assertEqual(list(work.iterdir()), [])
+                    package = work / "업무 패키지"
+                    import shutil
+                    shutil.copytree(target / "assets/loop", package)
+                    result = subprocess.check_output([sys.executable, "-B", package / "loop.py", "start"],
+                                                     cwd=work, text=True)
+                    self.assertEqual(json.loads(result)["round_scores"], [0, 3])
                     (target / "SKILL.md").write_text("custom")
                     (target / "memo.txt").write_text("개인 메모")
                     alias = target.with_name("loop4me")
@@ -97,7 +95,7 @@ class InstallTest(unittest.TestCase):
         from unittest.mock import patch
         from install import install_user
 
-        for missing in ("agreement.py", "sample.json", "PRACTICE.md", "lap.py"):
+        for missing in ("assets/loop/loop.py", "assets/loop/input.json", "references/workshop.md", "references/session_task.py"):
             with self.subTest(missing=missing), TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 for d in ("skills", ".agents"):
@@ -128,7 +126,7 @@ class InstallTest(unittest.TestCase):
                 self.assertEqual(message.count("백업:"), 4)
                 self.assertIn("이미", install_user("codex"))
             target = root / ".codex/skills/loopforme"
-            self.assertEqual({p.name for p in target.iterdir()}, set(FILES))
+            self.assertEqual({str(p.relative_to(target)) for p in target.rglob("*") if p.is_file()}, set(FILES))
             for base in (".codex", ".agents"):
                 self.assertEqual((root / base / "skills/other/memo.txt").read_text(), base + "other")
                 for folder in ("loopforme", "loop4me"):

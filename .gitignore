@@ -15,3 +15,8 @@ loop4me-share.txt
 TRACE.json
 ADR.md
 LOOP.md
+
+# Local loop packages and execution snapshots
+loops/
+runs/
+!skills/loopforme/assets/loop/ADR.md

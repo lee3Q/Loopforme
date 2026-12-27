@@ -1,0 +1,146 @@
+{
+  "task": "회의 메모를 팀에 공유할 후속 조치 목록으로 정리",
+  "version": "50f159b4b2744cc6848997c65ae5ab90141c3d54799cf97f3f0a1857d56c21f3",
+  "source": {
+    "meeting": "제품 출시 준비",
+    "notes": [
+      {
+        "id": "A1",
+        "kind": "action",
+        "text": "도움말 초안 공유",
+        "owner": "수진",
+        "due": "금요일"
+      },
+      {
+        "id": "D1",
+        "kind": "decision",
+        "text": "베타는 기존 고객에게 먼저 공개",
+        "owner": null,
+        "due": null
+      },
+      {
+        "id": "A2",
+        "kind": "action",
+        "text": "영문 화면 문구 확인",
+        "owner": "태오",
+        "due": null
+      },
+      {
+        "id": "A3",
+        "kind": "action",
+        "text": "문의 대응 순서 정리",
+        "owner": null,
+        "due": "다음 회의 전"
+      }
+    ]
+  },
+  "criteria": {
+    "scope": "모든 조치 ID를 정확히 한 번 포함하며 결정 사항은 제외한다.",
+    "faithful": "각 조치의 뜻·담당자·기한을 원문대로 전달하고 불명확한 값은 미정으로 남긴다."
+  },
+  "policy": {
+    "max_rounds": 4,
+    "stall_rounds": 2,
+    "oscillation": true,
+    "stop_on_drop": false
+  },
+  "candidate": {
+    "brief": "회의 메모의 모든 조치를 팀에 공유할 표로 정리한다. 담당자나 기한이 비어 있어도 행을 유지하고 해당 칸에 미정이라고 쓴다."
+  },
+  "change": "A2가 기한 필터 때문에 빠졌다. 포함 기준을 기한 확정 여부에서 조치 여부로 바꾼다.",
+  "stage": "finished",
+  "rounds": [
+    {
+      "round": 1,
+      "candidate": {
+        "brief": "이번 회의에서 기한이 정해진 후속 조치를 팀에 공유할 표로 정리한다."
+      },
+      "change": "초기 버전",
+      "output": [
+        {
+          "id": "A1",
+          "action": "도움말 초안 공유",
+          "owner": "수진",
+          "due": "금요일"
+        },
+        {
+          "id": "A3",
+          "action": "문의 대응 순서 정리",
+          "owner": "미정",
+          "due": "다음 회의 전"
+        }
+      ],
+      "trace_checks": [
+        {
+          "id": "scope",
+          "pass": false,
+          "evidence": "기준 ID ['A1', 'A2', 'A3'], 실제 ID ['A1', 'A3']"
+        }
+      ],
+      "checks": [
+        {
+          "id": "scope",
+          "pass": false,
+          "evidence": "기준 ID ['A1', 'A2', 'A3'], 실제 ID ['A1', 'A3']"
+        },
+        {
+          "id": "faithful",
+          "pass": false,
+          "evidence": "A2는 태오가 영문 화면 문구를 확인하기로 한 조치이며 기한이 미정이다. 출력에는 A1과 A3만 있어 A2가 전달되지 않았다."
+        }
+      ],
+      "score": 0,
+      "gate": "continue"
+    },
+    {
+      "round": 2,
+      "candidate": {
+        "brief": "회의 메모의 모든 조치를 팀에 공유할 표로 정리한다. 담당자나 기한이 비어 있어도 행을 유지하고 해당 칸에 미정이라고 쓴다."
+      },
+      "change": "A2가 기한 필터 때문에 빠졌다. 포함 기준을 기한 확정 여부에서 조치 여부로 바꾼다.",
+      "output": [
+        {
+          "id": "A1",
+          "action": "도움말 초안 공유",
+          "owner": "수진",
+          "due": "금요일"
+        },
+        {
+          "id": "A2",
+          "action": "영문 화면 문구 확인",
+          "owner": "태오",
+          "due": "미정"
+        },
+        {
+          "id": "A3",
+          "action": "문의 대응 순서 정리",
+          "owner": "미정",
+          "due": "다음 회의 전"
+        }
+      ],
+      "trace_checks": [
+        {
+          "id": "scope",
+          "pass": true,
+          "evidence": "기준 ID ['A1', 'A2', 'A3'], 실제 ID ['A1', 'A2', 'A3']"
+        }
+      ],
+      "checks": [
+        {
+          "id": "scope",
+          "pass": true,
+          "evidence": "기준 ID ['A1', 'A2', 'A3'], 실제 ID ['A1', 'A2', 'A3']"
+        },
+        {
+          "id": "faithful",
+          "pass": true,
+          "evidence": "A1 도움말 초안은 수진·금요일, A2 영문 문구는 태오·기한 미정, A3 문의 대응은 담당 미정·다음 회의 전으로 세 조치와 원문의 미확정 값이 모두 보존됐다."
+        }
+      ],
+      "score": 2,
+      "gate": "accepted"
+    }
+  ],
+  "waiting": null,
+  "reason": "accepted"
+}
