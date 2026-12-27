@@ -2,7 +2,7 @@
 
 끝내고 싶은 업무 한 건이나, 여러 번 같은 실수를 한 업무 스킬을 가져오세요. Loopforme가 평소 방식의 결과를 먼저 만들고, 여러분과 “언제 이 결과를 쓸 수 있는가?”를 정합니다. 그 기준으로 평가하고 고쳐서 다시 실행하는 **업무 패키지와 설계 이유를 적은 ADR 한 장**이 남습니다.
 
-[참가자 안내](docs/quickstart.md) · [진행자 안내](docs/facilitator.md)
+[참가자 안내](docs/quickstart.md) · [진행자 안내](docs/facilitator.md) · [루프 엔지니어링 발표자료 (PDF, 20장)](docs/presentation/loop-engineering.pdf)
 
 ## 시작
 
