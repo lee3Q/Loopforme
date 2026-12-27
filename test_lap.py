@@ -402,3 +402,112 @@ class LapTest(TestCase):
         self.assertEqual(dry["업무"]["base"],"회의 내용을 한 문장으로 요약해 줘.")
         self.assertEqual(dry["업무"]["input"],candidate["input"])
         self.assertEqual(dry["업무"]["request"],candidate["request"])
+
+
+class ReviewGroundingTest(TestCase):
+    """판정 도구가 확인할 수 있는 직접 인용과 단순 수량의 경계."""
+
+    def cafe(self):
+        text = "오늘 유리잔 2상자, 유리잔 2개 추가, 내일 뚜껑 4묶음, 오늘 냅킨 3팩 취소, 오늘 빨대 8봉"
+        request = "카페 발주서에서 오늘 필요한 것만 적어줘"
+        proposal = dict(request=request, base=request, input=text, prior="유리잔 4개, 빨대 8봉",
+                        rules={"개선": dict(what="단위를 구분한다.", basis="상자와 개를 구분한다.", how="코치"),
+                               "유지": dict(what="오늘 필요한 품목만 남긴다.",
+                                          basis="빨대 8봉을 유지하고 내일 뚜껑과 취소한 냅킨을 제외한다.", how="코치")})
+        keep = {"by":"코치", "pass":True, "evidence":"유리잔과 빨대 8봉만 있고 내일 뚜껑과 취소한 냅킨은 없다."}
+        before = dict(input=text, result=proposal["prior"], source="기존 기록", reviews={
+            "개선": {"by":"코치", "pass":False, "evidence":"상자를 개수에 더했다."}, "유지": keep})
+        baseline = {**proposal, "before":before, "confirmed":True, "plan_id":lap.plan(proposal)["plan_id"]}
+        after = dict(input=text, source="이번 실행", result="유리잔 2상자, 유리잔 2개 추가, 빨대 8봉", reviews={
+            "개선": {"by":"코치", "pass":True, "evidence":"유리잔을 단위별로 적었다."}, "유지": dict(keep)})
+        return with_draft(dict(baseline, id=lap.baseline(baseline)["id"],
+                               edit="단위가 다르면 수량을 따로 적어줘.", after=after))
+
+    def test_stale_passing_evidence_cannot_authorize_adoption(self):
+        data = self.cafe()
+        self.assertEqual(lap.compare(data)["결정"], "채택")
+        data["after"]["result"] = "유리잔 2상자, 유리잔 2개 추가, 빨대 9봉"
+        report = lap.compare(data)
+        self.assertEqual((report["결정"], report["다음 지시"]), ("보류", data["base"]))
+        row = report["수정 평가"]["유지"]
+        self.assertEqual(row["판정"], lap.UNKNOWN)
+        for part in ("빨대", "8봉", "9봉"):
+            self.assertIn(part, row["근거"])
+        data["after"]["reviews"]["유지"] = {"by":"코치", "pass":False, "evidence":"빨대 8봉이 9봉으로 바뀌었다."}
+        self.assertEqual(lap.compare(data)["결정"], "기각")
+
+    def test_source_and_answer_quotes_are_separate_and_optional(self):
+        data = self.cafe()
+        review = data["after"]["reviews"]["유지"]
+        review.update(input_quote="오늘 빨대 8봉", result_quote="빨대 8봉")
+        self.assertEqual(lap.compare(data)["결정"], "채택")
+        for key, wrong, label in (("input_quote", "오늘 빨대 9봉", "원문"),
+                                  ("result_quote", "오늘 빨대 8봉", "결과"),
+                                  ("result_quote", "", "결과"), ("result_quote", ["빨대"], "결과")):
+            trial = deepcopy(data)
+            trial["after"]["reviews"]["유지"][key] = wrong
+            report = lap.compare(trial)
+            self.assertEqual(report["결정"], "보류")
+            self.assertIn(label, report["수정 평가"]["유지"]["근거"])
+        review.pop("input_quote")
+        self.assertEqual(lap.compare(data)["결정"], "채택")
+
+    def test_quantity_and_quote_check_in_baseline_as_well(self):
+        data = self.cafe()
+        prior = {k:data[k] for k in (*lap.PLAN_FIELDS, "plan_id", "confirmed", "before")}
+        prior["prior"] = prior["before"]["result"] = "유리잔 4개, 빨대 18봉"
+        prior["plan_id"] = lap.plan({k:prior[k] for k in lap.PLAN_FIELDS})["plan_id"]
+        self.assertEqual(lap.baseline(prior)["기존 평가"]["유지"]["판정"], lap.UNKNOWN)
+        review = prior["before"]["reviews"]["유지"]
+        review.update(result_quote="8봉", evidence="결과에 해당 수량이 있다.")
+        self.assertEqual(lap.baseline(prior)["기존 평가"]["유지"]["판정"], lap.UNKNOWN)
+
+    def review(self, source, result, note, criterion="품목 수량을 확인한다."):
+        rules = {key:dict(what=criterion, basis="자료와 답을 대조한다.", how="코치") for key in lap.ROLES}
+        reviews = {key:{"by":"코치", "pass":True, "evidence":note} for key in lap.ROLES}
+        checked = lap.judge(rules, dict(input=source, result=result, reviews=reviews))
+        self.assertEqual(checked["개선"]["판정"], checked["유지"]["판정"])
+        return checked["유지"]["판정"]
+
+    def test_name_and_quantity_must_match_even_with_other_items(self):
+        for source, result, note in [
+                ("빨대 8봉", "냅킨 8봉, 빨대 18봉", "빨대 8봉을 유지했다."),
+                ("| 모래 | 7명 |", "| 모래 | 8명 |", "모래 7명이 원문과 일치한다."),
+                ("수첩 1,000권", "수첩 1,001권", "수첩 1000 권을 유지했다."),
+                ("서류 2건", "서류 0건", "서류 2건이 있다."),
+                ("8봉", "9봉", "8봉을 유지했다."),
+                ("빨대(8봉)", "빨대(9봉)", "빨대 8봉을 유지했다."),
+                ("종이 8장", "종이 9장", "종이는 8장이다.")]:
+            with self.subTest(result=result):
+                self.assertEqual(self.review(source, result, note), lap.UNKNOWN)
+
+    def test_no_inference_from_nonliteral_counts_or_negative_examples(self):
+        for source, result, note in [
+                ("빨대 8봉", "빨대 08 봉", "빨대 8봉과 일치한다."),
+                ("수첩 1,000권", "수첩 1000 권", "수첩 1,000권을 유지했다."),
+                ("빨대 8봉 취소", "빨대 2봉", "취소한 빨대 8봉을 빼고 적었다."),
+                ("빨대 8봉", "빨대 9봉", "빨대 8봉이 아닌 9봉을 표시했다."),
+                ("빨대 8봉", "빨대 9봉", "빨대 8봉을 제외했다."),
+                ("빨대 8봉", "빨대 9봉", "빨대 8봉 이상을 만족한다."),
+                ("빨대 8봉", "빨대 7봉", "최대 빨대 8봉 조건을 지킨다."),
+                ("빨대 8봉, 빨대 1봉", "빨대 9봉", "두 행 중 빨대 8봉을 포함했다."),
+                ("빨대 8봉", "빨대 9봉", "빨대 8봉에 추가분을 더한 합계다."),
+                ("빨대 8봉, 추가 1봉", "빨대 9봉", "빨대 8봉, 추가 1봉을 더한 값이 맞다."),
+                ("빨대 8봉", "빨대 8봉, 빨대 2봉", "빨대 8봉을 유지했다."),
+                ("오후 2시", "14:00", "오후 2시 그대로다."),
+                ("물 2리터", "물 2000mL", "물 2리터와 같다."),
+                ("빨대 8봉", "빨대 2상자", "빨대 8봉에 해당한다."),
+                ("빨대 8봉", "다른품목 9봉", "빨대 8봉은 빠졌다.")]:
+            with self.subTest(note=note):
+                self.assertEqual(self.review(source, result, note), lap.OK)
+        for criterion in ("합산 수량을 표시한다.", "신청은 최소 8명이다.", "정원은 최대 10명이다."):
+            self.assertEqual(self.review("참가자 8명", "참가자 9명", "참가자 8명 기준을 충족한다.", criterion), lap.OK)
+
+    def test_optional_one_page_respects_the_approval_boundary(self):
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        page = skill.split("### 요청할 때만 한 장으로 보기", 1)[1].split("### 동의한 다음", 1)[0]
+        for text in ("기본 답변에는 붙이지 않는다", "입력", "Judge", "누가 어떻게 판정",
+                     "바꿀 자리", "Edit", "동의 후 기존 답을 평가한 뒤", "Gate",
+                     "기각하거나 보류", "끝낼 때", "실행 동의가 아니다", "다시 실행하지 않는다",
+                     "따로 요청한 경우에만", "대화에만 남긴다"):
+            self.assertIn(text, page)

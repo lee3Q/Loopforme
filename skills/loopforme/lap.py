@@ -127,6 +127,65 @@ def draft(data):
             "상태":"수정 지시 준비 완료. 이 자료로 업무를 실제로 다시 한 뒤 두 결과를 비교하세요."}
 
 
+# 자유 서술 전체를 해석하지 않는다. 원문·근거·결과에 같은 이름과 단위가
+# 붙은 단순 개수가 한 번씩 나올 때만 낡은 통과 근거를 의심한다.
+_COUNT = re.compile(
+    r"(?:(?<![가-힣a-zA-Z0-9])([가-힣a-zA-Z][가-힣a-zA-Z0-9]{0,31}?)"
+    r"(?:은|는)?[ \t*:|·(]*|^\s*)([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)[ \t]*"
+    r"(묶음|박스|상자|세트|마리|자루|켤레|봉|개|권|명|건|팩|병|장|대|통|매|부|포|회|캔|원)"
+    r"(?:이|가|은|는|을|를|만|도|과|와|으로|로|이다|입니다)?(?![가-힣a-zA-Z0-9%])")
+_DERIVED = re.compile(
+    r"최소|최대|최저|최고|이상|이하|미만|초과|이내|한도|상한|하한|범위|대략|약\s*\d|"
+    r"합계|합산|소계|총계|계산|집계|환산|차감|더한|더해|뺀|나머지|[+=×÷~→]|\d\s*[-/]\s*\d")
+_NEGATIVE = re.compile(r"취소|제외|품절|생략|누락|삭제|빼|빠[졌진지]|아닌|아니|아님|대신|없|않|[미불]포함|배제")
+
+
+def _simple_counts(text):
+    counts = {}
+    # 서로 다른 품목의 제외 조건이 앞선 긍정문까지 무효화하지 않게 구분한다.
+    for part in re.split(r"[\n;。!?]|[.,](?![0-9])|(?:있|남|남기|포함하|유지하|유지했)고\s", text):
+        if not re.search(r"[0-9]", part):
+            continue
+        skip = _NEGATIVE.search(part) or _DERIVED.search(part)
+        for match in _COUNT.finditer(part):
+            name, number, unit = match.groups()
+            key = name or "표시", unit
+            # 반복 행은 합산·분리 또는 동명이인일 수 있다.
+            number = number.replace(",", "").lstrip("0") or "0"
+            counts[key] = None if skip or key in counts else number
+    return counts
+
+
+def _exact_quote(text, quote):
+    if not isinstance(quote, str) or not quote.strip():
+        return False
+    quote = quote.strip().replace("\r\n", "\n")
+    # '8봉'은 '18봉'의 인용으로 인정하지 않는다.
+    left = r"(?<![0-9+\-])(?<![0-9][,.])" if quote[0].isdigit() else ""
+    right = r"(?![0-9]|[.,][0-9])" if quote[-1].isdigit() else ""
+    return bool(re.search(left + re.escape(quote) + right, text.replace("\r\n", "\n")))
+
+
+def _review_conflict(rule, run, review):
+    """선택한 직접 인용과 명백한 수량 모순만 검사한다. 불일치는 재확인 대상이다."""
+    for field, label in (("input", "원문"), ("result", "결과")):
+        key = field + "_quote"
+        if key in review and not _exact_quote(run[field], review[key]):
+            return f"{label} 인용이 실제 {label}과 일치하지 않습니다. 이 항목을 다시 확인하세요."
+    if not review["pass"] or _DERIVED.search(" ".join((rule["what"], rule["basis"], review["evidence"]))):
+        return None
+    stated = _simple_counts(review["evidence"])
+    if not stated:
+        return None
+    original, actual = _simple_counts(run["input"]), _simple_counts(run["result"])
+    for key, number in stated.items():
+        observed = actual.get(key)
+        if number and original.get(key) == number and observed and observed != number:
+            name, unit = key
+            return f"{name} 수량이 원문과 평가 근거에는 {number}{unit}, 결과에는 {observed}{unit}입니다. 다시 확인하세요."
+    return None
+
+
 def judge(rules, run):
     rows = {}
     for role in ROLES:
@@ -144,6 +203,10 @@ def judge(rules, run):
             if has_review(value, how):
                 status = OK if value["pass"] else FAIL
                 evidence = value["evidence"]
+                if how == "코치":
+                    conflict = _review_conflict(rule, run, value)
+                    if conflict:
+                        status, evidence = UNKNOWN, conflict
         rows[role] = {"항목": rule["what"], "판정": status, "근거": evidence, "검사": evaluator}
     return rows
 
