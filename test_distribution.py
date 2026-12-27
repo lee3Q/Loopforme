@@ -27,6 +27,23 @@ class WorkshopDistributionTests(TestCase):
                 self.assertIn("Loopforme/skills/loopforme/" + name, z.namelist())
             self.assertNotIn("Loopforme/종이-기록지.pdf", z.namelist())
 
+    def test_zip_has_separate_optional_prompts_and_comparison_consent(self):
+        with ZipFile(ARCHIVE) as archive:
+            page = archive.read("Loopforme/시작.html").decode("utf-8")
+            guide = archive.read("Loopforme/README.md").decode("utf-8")
+        prompts = (("plan-copy", "내 체크리스트와 루프를 한 장으로 보여줘."),
+                   ("agree", "네, 그 기준으로 한 번 비교해 주세요."),
+                   ("reuse-copy", "다음 업무에 붙여 쓸 문구도 주세요."))
+        positions = []
+        for key, text in prompts:
+            self.assertIn(text, guide)
+            self.assertEqual(page.count(f'<span id="{key}">{text}</span>'), 1)
+            self.assertEqual(page.count(f'data-copy="{key}"'), 1)
+            positions.append(page.index(text))
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("동의할 때만", page)
+        self.assertIn("재사용 전 확인 필요", page)
+
     def test_conflicting_commands_have_a_visible_fallback(self):
         with ZipFile(ARCHIVE) as archive:
             page=archive.read('Loopforme/시작.html').decode('utf-8')

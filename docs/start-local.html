@@ -60,8 +60,12 @@ button,select{max-width:100%}
 .choice details{padding:5px 0;border:0;margin-left:22px}
 .choice .copy{flex-direction:column;align-items:stretch;white-space:pre-line}
 .choice button{align-self:flex-start}
+.choice .primary .copy{flex-direction:row;align-items:center}.choice .primary .copy span{flex:1 1 165px}
 .choice p{margin-bottom:4px}
 #status{pointer-events:none}
+.copy.primary{flex-wrap:wrap}
+.copy.primary span{flex:1 1 220px}
+@media(max-width:580px){.copy.primary{align-items:flex-start;flex-direction:column}.copy.primary span{flex:auto}}
 @media(max-width:580px){.download p{flex:auto}.command .copy{margin-top:0}}
 @media(max-width:300px){.command .copy{flex-wrap:wrap}main{padding-inline:12px}select{font-size:14px;padding:3px}.choice details{margin-left:0}.download a{padding-inline:5px}}
 </style>
@@ -101,7 +105,17 @@ button,select{max-width:100%}
 </section>
 <h2>비교 전에 기준 확인하기</h2>
 <p>코치의 제안을 살펴보세요. 개선할 점 하나와 지킬 점 하나, 새 방식을 채택할 조건을 확인하세요. 마음에 안 드는 기준은 고쳐도 돼요.</p>
-<p>동의할 때만 “네, 그 기준으로 한 번 비교해 주세요.”라고 답하세요. Python이 없어도 대화로 비교할 수 있어요.</p>
+<details id="plan"><summary>비교 전에 내 체크리스트와 루프를 한 장으로 보려면</summary>
+<p>업무를 알려 준 뒤에 보내세요. 코치가 고칠 점과 지킬 점, 바꿀 곳과 채택 조건을 정리하고 동의를 기다려요.</p>
+<div class="copy"><span id="plan-copy">내 체크리스트와 루프를 한 장으로 보여줘.</span><button type="button" data-copy="plan-copy">한 장 요청 복사</button></div>
+</details>
+<p>기준에 <b>동의할 때만</b> 아래 문장을 보내세요. 코치가 같은 자료로 두 답을 비교해요. Python이 없어도 대화로 비교할 수 있어요.</p>
+<div class="copy primary"><span id="agree">네, 그 기준으로 한 번 비교해 주세요.</span><button type="button" data-copy="agree">비교 요청 복사</button></div>
+<p>결정과 근거, 다음에 쓸 지시 한 줄을 받으면 끝이에요. 고쳐도 나아지지 않으면 원래 방법을 남겨요.</p>
+<details id="reuse"><summary>끝낸 뒤 다음 업무에 다시 쓰려면</summary>
+<p>남긴 지시와 두 기준을 복사해 새 자료로 써 보세요. ‘재사용 전 확인 필요’가 보이면 먼저 지시를 점검하세요.</p>
+<div class="copy"><span id="reuse-copy">다음 업무에 붙여 쓸 문구도 주세요.</span><button type="button" data-copy="reuse-copy">다음 업무 요청 복사</button></div>
+</details>
 <h2>개인 설치</h2>
 <details id="terminal"><summary>다른 폴더에서도 쓰도록 개인 설치하거나 업데이트하기</summary>
 <p>다른 폴더에서도 쓸 때만 설치하세요. 기존 설치가 다르거나 같은 명령이 겹치면 설치기가 기존 폴더를 백업하고 경로를 보여 줘요. 같은 버전은 그대로 둬요.</p>
