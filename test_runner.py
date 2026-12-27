@@ -53,6 +53,32 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(result["round_scores"], [0, 2])
         self.assertEqual(result["reason"], "accepted")
 
+    def test_assess_scores_the_supplied_candidate_without_generating_or_repairing(self):
+        source = self.package / "input.json"
+        run = self.command("start")
+        rounds = json.loads(Path(run["trace"]).read_text())["rounds"]
+        for original, expected in zip(rounds, [False, True]):
+            output = self.package / "fixed.json"
+            output.write_text(json.dumps(original["output"]))
+            result = self.command("assess", source, output)
+            self.assertEqual(result["reason"], "assessed")
+            self.assertEqual(result["all_required_pass"], expected)
+            trace = json.loads(Path(result["trace"]).read_text())
+            self.assertEqual([r["output"] for r in trace["rounds"]], [original["output"]])
+            self.assertEqual(result["checks"], original["checks"])
+
+    def test_assess_runs_the_same_mixed_grader_and_stops_on_failed_checks(self):
+        shutil.copyfile(SOURCE / "references/session_task.py", self.package / "task.py")
+        output = self.package / "fixed.json"
+        output.write_text("[]")
+        judge = self.command("assess", self.package / "input.json", output)
+        self.assertEqual(judge["stage"], "judge")
+        self.assertEqual(judge["session_job"]["material"]["output"], [])
+        result = self.reply(judge, [{"id":"faithful","pass":False,"evidence":"원문 A2도 빠짐"}])
+        self.assertEqual(result["reason"], "assessed")
+        self.assertFalse(result["all_required_pass"])
+        self.assertEqual({row["id"] for row in result["checks"]}, {"scope", "faithful"})
+
     def test_stop_at_pending_run(self):
         shutil.copyfile(SOURCE / "references/session_task.py", self.package / "task.py")
         job = self.command("start")

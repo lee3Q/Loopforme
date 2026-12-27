@@ -114,7 +114,7 @@ def consume(state, value):
         validate_checks(value, state["criteria"])
         row = state["rounds"][-1]
         row.update(checks=value, score=sum(c["pass"] for c in value))
-        reason = gate(state["rounds"], state["policy"])
+        reason = "assessed" if state.get("mode") == "assess" else gate(state["rounds"], state["policy"])
         row["gate"] = reason or "continue"
         if reason:
             finish(state, reason)
@@ -163,12 +163,15 @@ def show(folder, revision, state):
               "round_scores": [row["score"] for row in graded],
               "criteria_count": len(state["criteria"]),
               "best_evaluated_round": best["round"] if best else None}
+    if best and state.get("mode") == "assess":
+        result["checks"] = best["checks"]
+        result["all_required_pass"] = all(c["pass"] for c in best["checks"])
     if state["waiting"]:
         result["session_job"] = state["waiting"]
     print(dump(result))
 
 
-def start(path):
+def start(path, output_path=None):
     source = read(path)
     policy = task.POLICY
     if (not task.CRITERIA or type(policy["max_rounds"]) is not int or policy["max_rounds"] < 1
@@ -176,8 +179,11 @@ def start(path):
             or any(type(policy[k]) is not bool for k in ("oscillation", "stop_on_drop"))):
         raise ValueError("필수 기준과 종료 설정을 확인하세요.")
     state = {"task": task.TITLE, "version": version(), "source": source, "criteria": task.CRITERIA,
-             "policy": policy, "candidate": task.initial(source), "change": "초기 버전",
+             "policy": policy, "candidate": None if output_path else task.initial(source), "change": "초기 버전",
              "stage": "run", "rounds": [], "waiting": None}
+    if output_path is not None:
+        state.update(mode="assess", change="고정 후보 채점")
+        consume(state, read(output_path))
     folder = RUNS / uuid.uuid4().hex[:16]
     folder.mkdir(parents=True)
     save(folder, 0, state)
@@ -190,6 +196,9 @@ def main():
     cmds = cli.add_subparsers(dest="cmd", required=True)
     new = cmds.add_parser("start")
     new.add_argument("input", nargs="?", default=ROOT / "input.json")
+    assess = cmds.add_parser("assess", help="이미 만든 결과를 수정 없이 실제 그레이더로 한 번 채점")
+    assess.add_argument("input", type=Path)
+    assess.add_argument("output", type=Path)
     for cmd in ("status", "resume", "submit", "stop"):
         parser = cmds.add_parser(cmd)
         parser.add_argument("run_id")
@@ -197,8 +206,8 @@ def main():
             parser.add_argument("ticket")
             parser.add_argument("response", type=Path)
     args = cli.parse_args()
-    if args.cmd == "start":
-        start(args.input)
+    if args.cmd in ("start", "assess"):
+        start(args.input, getattr(args, "output", None))
         return
     if len(args.run_id) != 16 or any(ch not in "0123456789abcdef" for ch in args.run_id):
         raise ValueError("start가 출력한 run_id를 사용하세요.")

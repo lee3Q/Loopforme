@@ -14,6 +14,10 @@
 4. finished면 trace 경로의 JSON을 읽는다. 마지막 회차의 실제 output과 항목별 근거를 보여주고 reason을 설명한다. 미완료인 경우 최고 점수 회차와 남은 실패도 표시한다. 점수가 동률이면 실행기는 먼저 채점한 회차를 가리킨다.
 5. 새 대화에서 `python3 loop.py status <run_id>`로 확인하고 `python3 loop.py resume <run_id>`로 대기 작업을 이어간다. 이제 그만하겠다면 `python3 loop.py stop <run_id>`로 종료한다. 단순 일시정지는 run_id를 보존한다. stop으로 닫은 실행을 다시 시도할 때는 새 start를 사용한다.
 
+## 그레이더 시험하기
+
+`python3 loop.py assess 원문.json 후보출력.json`으로 고정한 후보를 한 번만 평가한다. 두 파일에는 실제 입력과 Run이 반환하는 형태의 산출물을 각각 담는다. 참가자가 정한 기대 판정은 별도로 보관한다. 모델 요청이 나오면 위의 submit 절차를 따른다. 종료 출력의 checks와 all_required_pass를 기대와 비교한다. reason이 assessed이면 채점을 마쳤다는 뜻이다.
+
 ## 출력 읽기
 
 | reason | 의미 |

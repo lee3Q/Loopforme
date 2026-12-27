@@ -18,6 +18,7 @@ FILES = (
     "assets/loop/sample-trace.json",
     "assets/loop/task.py",
     "references/build.md",
+    "references/checklist.md",
     "references/improve.md",
     "references/session-trace.json",
     "references/session_task.py",
