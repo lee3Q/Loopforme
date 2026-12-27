@@ -1,0 +1,9 @@
+{
+  "kind": "가상 지원사업 공고의 축약본",
+  "request": "신청할 수 있는 사업을 찾아줘.",
+  "base": "본문 조건에 맞는 사업을 추천해 줘.",
+  "company": {"years": 2, "previous": ["B"]},
+  "body": {"page": 24, "programs": ["B", "C"], "years_max": 3},
+  "appendix": {"page": 93, "prior": "B", "applies_to": ["B"]},
+  "scope": "이 예시에는 본문과 부록 외에 다른 요건이 없습니다."
+}

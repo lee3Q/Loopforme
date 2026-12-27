@@ -6,6 +6,11 @@ from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
 
+if __package__:
+    from .check_text import quantity
+else:
+    from check_text import quantity
+
 
 def validate(spec):
     if not isinstance(spec, dict) or spec.get("confirmed") is not True:
@@ -20,6 +25,10 @@ def validate(spec):
         if op in ("contains", "excludes", "paragraph", "equals"):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError("비교할 문구가 비어 있습니다.")
+        elif op == "quantity":
+            if not isinstance(value, str):
+                raise ValueError("단위가 있는 수량을 적으세요.")
+            quantity(value)
         elif op == "max_chars":
             if type(value) is not int or value < 1:
                 raise ValueError("문자 수는 양의 정수여야 합니다.")

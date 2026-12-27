@@ -1,108 +1,59 @@
-# Loopforme · 내 일로 루프 한 바퀴
+# Loopforme · 내 업무 한 건으로 시작하기
 
-**참가자는 이 저장소 주소 하나를 Codex 또는 Claude Code에 보내 개인용 실습 스킬을 설치합니다.** 기존 사용자도 같은 주소로 업데이트합니다.
+**실습 참가자는 아래 주소를 Codex나 Claude Code에 보내 설치하거나 업데이트합니다.**
 
-### AI 도구의 설치 절차
-
-실습 참가자가 `https://github.com/lee3Q/Loopforme`만 보낸 경우의 시작 동작은 현재 도구에 개인 설치하는 것입니다. 다음 절차로 설치 결과를 확인해 주세요.
-
-1. 이 저장소의 최신 `main`을 임시 폴더에 복제합니다.
-2. 그 폴더에서 현재 대화가 Codex이면 `python3 -B install.py codex --user`, Claude Code이면 `python3 -B install.py claude --user`를 실행합니다. 설치기가 기존 설치의 백업과 업데이트를 처리합니다.
-3. 다른 업무 폴더에서 설치기가 출력한 절대 경로의 `intake.py`를 빈 JSON 객체 `{}`로 실행합니다. 이전 대화 발췌·새 업무·예시 선택지가 나오면 새 대화에서 쓸 명령을 알려 주세요.
-
-OOO Seed 1기에서 쓰는 90분 실습입니다. 지난주에 두 번 고쳐 준 일 하나를 가져오세요. 평소 방식으로 한 건을 처리하고 어디를 바꿀지, 내일도 그 방법을 쓸지 직접 결정합니다.
-
-**[실습 시작 · 저장소 주소와 실행 명령 복사](https://lee3q.github.io/ooo-seed-notes/start/)**　·　[터미널 한 줄 설치](https://lee3q.github.io/ooo-seed-notes/start/#terminal)　·　[진행자 안내](docs/facilitator.md)
-
-## 처음이라면
-
-**1.** 아래 주소를 평소 쓰는 Codex나 Claude Code 대화창에 붙여 넣으세요.
-
-```text
+~~~text
 https://github.com/lee3Q/Loopforme
-```
+~~~
 
-**2.** 설치가 끝나면 **새 대화**에 사용하는 도구의 명령을 하나만 입력하세요.
+설치 여부를 물으면 개인용으로 설치를 선택하세요. 이미 설치했다면 같은 주소와 함께 “Loopforme를 최신 버전으로 업데이트해 주세요.”라고 보내세요. **새 대화**에서 Codex는 `$loopforme`, Claude Code는 `/loopforme`를 입력하세요. ‘① 지난 대화로 시작하기’가 첫 항목이고 ③은 가상 지원사업 공고입니다.
 
-| Codex | Claude Code |
-|---|---|
-| `$loopforme` | `/loopforme` |
+### 설치를 맡은 AI 도구
 
-이전 대화 발췌, 새 업무, 가상 예시 중 고를 수 있습니다. 이미 할 일이 있으면 이렇게 바로 적으세요.
+1. 저장소 주소만 받았다면 실습용 개인 설치 경로를 안내합니다. 사용자가 설치 또는 업데이트를 요청한 경우 현재 사용하는 클라이언트 한 곳에만 설치합니다.
+2. 최신 `main`을 새 임시 폴더에 복제한 뒤 그 폴더에서 Codex는 `python3 -B install.py codex --user`, Claude Code는 `python3 -B install.py claude --user`를 실행합니다. 기존 설치는 설치기가 백업합니다.
+3. 다른 업무 폴더에서 설치기가 알려 준 절대 경로의 `intake.py`에 빈 JSON 객체 `{}`를 표준 입력으로 보냅니다. 세 가지 시작 방법을 확인하고 새 대화용 명령을 안내합니다. 실제 사용자 기록은 열지 않습니다.
 
-> $loopforme 회의에서 제안만 한 걸 AI가 결정 사항으로 적어요. 지난주에도 제가 고쳤어요.
+## 폴더에서 바로 시작하기
 
-막히면 “방법 두 개만 보여 주세요”라고 하세요. 명령이 안 보이면 도구를 다시 여세요. 문제가 계속되면 [참가자 안내](docs/quickstart.md)를 확인하세요.
+**[최신 실습 ZIP 받기](https://raw.githubusercontent.com/lee3Q/Loopforme/main/dist/Loopforme.zip)** · [참가자 안내](docs/quickstart.md) · [진행자 안내](docs/facilitator.md)
 
-실명·고객 자료·비밀값을 가리세요. 업무 자료를 도구에 입력할 수 없을 때는 가상의 예를 씁니다. 코치는 실제 메일을 보내거나 개인 기록을 이 저장소에 올리지 않습니다.
+압축을 풀고 **시작.html**을 열면 필요한 문장을 복사할 수 있습니다. 이미 저장소를 복제했다면 루트 폴더에서 그대로 시작하세요.
 
-## 기본 실습은 한 바퀴면 끝입니다
+1. `skills`와 `install.py`가 보이는 폴더를 Codex나 Claude Code에서 여세요. 개인 설치 없이 시작할 수 있습니다.
+2. 새 대화에서 Codex는 `$loopforme`, Claude Code는 `/loopforme`를 입력하세요.
+3. 첫 화면이 열리면 같은 대화에 **지난 대화로 시작할게요.** 라고 보내세요. 필요한 부분만 직접 고르고 민감한 내용은 가려 주세요. 기록이 없어도 하는 일이 있으면 ② 내 업무로 시작하기, 실습할 일을 정하지 못했으면 ③ 예시로 바로 해보기를 고르세요.
 
-강의 전에 설치하고 첫 인사까지 확인하세요. 강의가 끝나면 같은 대화에 업무 한 줄을 입력하세요. 자료가 없으면 **③ 예시로 바로 해보기**를 고르세요.
+명령이 없거나 겹치거나 예전 화면이 보이면 위 폴더에서 새 대화를 열고 아래 문장을 보내세요.
 
-> 회의록에서 제안과 결정을 구분하고 싶어요. 다음 회의 날짜는 꼭 남겨 주세요.
+> 이 폴더의 skills/loopforme/SKILL.md를 읽고 Loopforme 실습을 시작해 주세요.
 
-무엇을 개선하고 무엇을 지킬지 정하면 코치가 비교 방법을 제안합니다. 동의하면 같은 입력에서 한 곳만 바꿔 전후를 비교합니다. 기존 방식이 낫거나 판단을 보류해도 마칠 수 있습니다. 추가 검증이나 저장은 필수가 아닙니다.
+코치가 기록부터 확인하고, 개선할 점과 지킬 점을 하나씩 제안합니다. 판단 기준에 동의하면 한 곳만 바꿔 같은 입력으로 다시 실행합니다. 전후 근거와 채택·기각·보류 이유, 다음에 쓸 한 줄을 확인하면 마칩니다. 과정 검사, 후보 비교, 재사용은 원하는 경우에만 이어갑니다.
 
-**원하는 분만 심화 하나를 고르세요.** ① 과정 검사로 빠뜨린 단계를 찾거나 ② 후보 비교로 다른 방식의 장점을 살피거나 ③ 재사용으로 새 사례에 규칙 한 줄을 적용해 볼 수 있습니다. 업무 절차 전체를 검증하려면 별도로 요청하세요.
+## 개인용으로 설치하거나 업데이트할 때
 
-## 멈추거나 이어갈 때
+시작 페이지에서 저장소 주소 `https://github.com/lee3Q/Loopforme`를 복사해 개인 설치를 요청한 경우, 현재 도구에 해당하는 명령만 사용합니다. 최신 `main`을 새 폴더에 복제하고 그 폴더에서 실행합니다. ZIP을 받은 경우에는 압축을 푼 폴더에서 바로 실행합니다. Python 3.10 이상이 필요하며 Windows에서는 `py -3`도 쓸 수 있습니다.
 
-“여기까지 하자”라고 말하세요. 저장은 선택입니다. 결정과 이유는 `ADR.md`, 다음에 할 일은 `LOOP.md`로 미리 보고, 개인 폴더와 내용을 확인한 뒤 원하는 파일만 승인하세요. 새 대화에서 실제 저장한 경로를 지정하면 이어갈 수 있습니다.
+| 도구 | 개인용 명령 | 기본 설치 폴더 | 새 대화 |
+|---|---|---|---|
+| Codex | `python3 -B install.py codex --user` | `~/.codex/skills/loopforme` | `$loopforme` |
+| Claude Code | `python3 -B install.py claude --user` | `~/.claude/skills/loopforme` | `/loopforme` |
 
-> $loopforme 실습결과/ADR.md와 실습결과/LOOP.md를 읽고 다음에 할 일 하나만 알려 줘.
+설치기는 `CODEX_HOME`과 `CLAUDE_CONFIG_DIR`이 설정된 경우 해당 경로 아래의 `skills/loopforme`를 사용합니다. 기존 설치본이 다르거나 명령이 겹치면 기존 폴더 전체를 `loopforme-backups`에 옮기고 백업 위치를 표시합니다. 동일 버전은 그대로 둡니다. `--user`를 생략하면 프로젝트 진입점과 파일만 확인합니다.
 
-[결과 한 장](https://github.com/lee3Q/Loopforme/raw/refs/heads/main/docs/공유-한장.html)을 받아 두 번 클릭하면 브라우저에서 직접 쓸 수 있습니다. 수업이 끝나면 **내 기록 저장**을 누르세요. [Markdown 양식](docs/공유-한장.md)과 [종이 기록지](docs/종이-기록지.pdf)도 있습니다.
+설치를 맡은 도구는 다른 업무 폴더에서 설치기가 표시한 절대 경로의 `intake.py`에 빈 JSON 객체 `{}`를 표준 입력으로 보냅니다. ① 지난 대화로 시작하기, ② 내 업무로 시작하기, ③ 예시로 바로 해보기를 확인한 뒤 새 대화용 명령을 알려 주세요. 실제 사용자 대화나 자료는 설치 확인에 쓰지 않습니다.
 
-## 저장소로 시작하거나 개인 설치하기
+## 개발용 확인
 
-이미 복제했다면 저장소 루트에서 위와 똑같이 시작합니다. Python 3.10 이상을 권장합니다. Python을 쓸 수 없으면 대화와 기록지로 진행하고 검사하지 못한 항목을 표시합니다. Ouroboros 설치는 필요 없습니다.
+기본 실습의 공통 진입점은 [SKILL.md](skills/loopforme/SKILL.md)입니다. [실습 절차](skills/loopforme/PRACTICE.md)와 [가상 공고](skills/loopforme/sample.json)를 함께 배포합니다. `.agents`와 `.claude`의 진입 파일은 프로젝트 공통 문서를 읽습니다.
 
-```sh
-git clone https://github.com/lee3Q/Loopforme.git
-cd Loopforme
-```
-
-위 폴더에서 사용할 도구의 명령 한 줄만 실행하면 어느 폴더에서나 쓸 수 있습니다. 이미 AI가 설치했다면 이 단계는 건너뛰세요.
-
-| 도구 | 개인 설치 | 이후 새 대화에서 호출 |
-|---|---|---|
-| Codex | `python3 -B install.py codex --user` | `$loopforme` |
-| Claude Code | `python3 -B install.py claude --user` | `/loopforme` |
-
-설치할 때는 [skills/loopforme](skills/loopforme) 전체를 사용합니다. `.agents`와 `.claude`는 이 프로젝트에서만 쓰는 연결 파일입니다. 업데이트 시 기존 설치 폴더 전체를 백업하고 위치를 알려 줍니다. 같은 버전은 그대로 사용합니다.
-
-## 진행자와 개발자
-
-[저장소 주소와 명령 복사](https://lee3q.github.io/ooo-seed-notes/start/) · [90분 진행 순서](docs/facilitator.md) · [메일 예시](docs/scenario.md) · [실습 코치](skills/loopforme/SKILL.md) · [실행과 판정 규칙](skills/loopforme/FIELD.md)
-
-저장소 루트에서 아래 명령으로 공지 예시를 실행합니다. 링크를 전부 지웠을 때 기존 모집 공지에서 무슨 일이 생기는지 먼저 확인하세요. 합성 입력만 쓰며 발송하지 않습니다.
+아래 명령은 순서대로 가상 사례의 제안 확인, 합성 자료로 한 바퀴 실행, 배포 파일 대조, 전체 테스트입니다.
 
 ```sh
-python3 -B skills/loopforme/field.py --demo
+python3 -B skills/loopforme/lap.py --sample
+python3 -B skills/loopforme/lap.py --sample --agree
+python3 -B package_workshop.py --check
+python3 -B -m unittest discover
 ```
 
-## 합성 사례로 판정 확인하기
-
-[현장판 검증과 재현 방법](docs/verification.md) · [이전 버전 실행 기록](evidence/tests.txt)
-
-저장소 루트에서 `python3 -B -m unittest test_loopforme_scenarios -v`로 아래 여섯 사례를 재현합니다.
-전체 검사는 `python3 -B -m unittest discover`로 실행합니다.
-
-| 합성 사례 | 예상 판정 | 로컬 실행에서 확인한 결과 |
-|---|---|---|
-| 기록 있음 · 발표 원고 윤문 | 발췌 확인 후 준비, 보호 문단 변경 시 기각 | confirm → prepare. 작성 과정에 관한 단정을 고쳤지만 보호 문단 변경으로 기각 |
-| 기록 없음 · 신규 PDF 조사 | 업무 선택 후 기준과 실행 구조를 확인해야 실행 가능 | task → prepare. 두 확인을 마친 뒤 ‘3쪽 · 응답률 82%’를 A로 저장 |
-| 기존 결과 만족 · 반복 코드 리뷰 | 기존 유지 | 빈 목록 오류 지적에 만족해 후보 없이 기존 유지로 종료 |
-| 업무 이메일 · 누락 감소와 새 약속 | 필수 조건 위반으로 기각 | 화요일 기한을 복원했지만 입력에 없는 ‘오늘 발송하겠습니다.’를 추가해 기각, 기존안 선택 |
-| 업무 이메일 · 최종 사례 부족 | 보류 | 동일 B 비교 통과 후 C 미실행, 채택본 없음 |
-| 업무 이메일 · 정상 채택 | 별도 C 통과 후 잠정 채택 | B의 계약서 검토와 C의 예산 승인 모두 통과, 기한 칸을 추가한 양식 잠정 채택 |
-
-macOS arm64, Python 3.12.16에서 Python 분기와 검사, 임시 폴더 저장 및 게이트 재조회를 실행했습니다.
-참가자 답변과 AI 출력은 합성한 모의 자료입니다. PDF는 지정 발췌문만 사용했고 이메일 검사는
-이 예시의 발송 약속 표현만 검사합니다. 표의 판정은 자동 테스트로 대조했습니다.
-위 모의 시험과 별도로 Codex 실제 호출, 독립 세션 채점과 [실제 PDF 추출](examples/survey/README.md)을 시험했습니다. Claude Code 대화와 강의 현장, 다른 OS는 미검증입니다.
-
-## 선택 제출
-
-공개 저장소입니다. 실제 업무 자료를 올리지 마세요. [Issue 양식](.github/ISSUE_TEMPLATE/workshop.md)이나 [PR 양식](.github/pull_request_template.md)에 합성 예시만 직접 작성합니다. 공유본 자동 검사는 일부 형식만 거르므로 게시 전 반드시 본인이 확인하세요. 코치는 제출하지 않습니다.
+배포본은 `python3 -B package_workshop.py --build`로 만듭니다. 개인 대화와 업무 자료, 실습 결과를 저장소에 올리지 마세요.

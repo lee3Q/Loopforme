@@ -1,6 +1,25 @@
 # Loopforme 현장판 검증
 
-## 12월 27일 배포본
+## 이번 한 바퀴 실습
+
+[시작 안내](quickstart.md)와 [진행자 안내](facilitator.md)를 따릅니다. 참가자용 파일은 26개입니다. 실행·판정은 설치된 코치와 `lap.py`, `PRACTICE.md`, `sample.json`을 확인합니다. 일반 업무에서 제안만 할 때는 `--plan`, 동의 후에는 `--before`, 수정할 곳을 정할 때는 `--draft`, 같은 입력으로 다시 수행한 뒤에 `--compare`를 씁니다.
+
+```sh
+python3 -B package_workshop.py --check
+python3 -B -m unittest discover
+python3 -B skills/loopforme/lap.py --sample
+python3 -B skills/loopforme/lap.py --sample --agree
+python3 -B skills/loopforme/lap.py --sample --agree --variant broad
+python3 -B skills/loopforme/lap.py --sample --agree --variant masked
+```
+
+마지막 세 명령은 교육용 합성 공고를 사용해 코드로 규칙을 실행합니다. 기대 결정은 차례대로 채택, 기각, 보류입니다. 개인 자료나 외부 네트워크를 쓰지 않습니다. `--agree`는 이 코드 실험을 직접 진행할 때만 사용합니다. 참가자와 함께할 때는 대화로 동의를 받습니다.
+
+## 이전 공개판 검증 기록
+
+아래는 패키지가 25개 파일이었을 때의 기록입니다. 이전 실험의 횟수나 환경은 이번 실습의 검증 결과와 구분합니다.
+
+### 12월 27일 배포본
 
 [참가자 ZIP](../dist/Loopforme.zip)에는 도구별 진입점 두 개, 공통 코치와 실행 파일, 설치기, 참가자 안내와 한 장 양식이 들어 있습니다. 저장소를 복제해도 같은 코드가 실행됩니다.
 

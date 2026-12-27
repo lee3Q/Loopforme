@@ -1,5 +1,6 @@
 """프로젝트 진입점을 확인하거나 --user로 현재 사용자에게 Loopforme를 설치한다."""
 import argparse
+import json
 import os
 import shutil
 from pathlib import Path
@@ -8,21 +9,44 @@ from tempfile import TemporaryDirectory, mkdtemp
 ROOT = Path(__file__).resolve().parent
 CLIENTS = {"codex": ".agents", "claude": ".claude"}
 MODULES = ("field", "agreement", "build_checks", "check_text", "criteria", "design", "edit", "gate",
-           "handoff", "intake", "lecture_demo", "lesson", "loop", "progress", "record")
+           "handoff", "intake", "lap", "lecture_demo", "lesson", "loop", "progress", "record")
+FILES = ("SKILL.md", "FIELD.md", "PROTOCOL.md", "PRACTICE.md", "sample.json",
+         *(f"{name}.py" for name in MODULES))
+COMMANDS = {"codex": "$loopforme", "claude": "/loopforme"}
+
+
+def checked_files(root):
+    source = root / "skills" / "loopforme"
+    expected = root.resolve() / "skills" / "loopforme"
+    files = [source / name for name in FILES]
+    for path in files:
+        if not path.is_file() or path.is_symlink() or path.resolve() != expected / path.name:
+            raise ValueError(f"원본 파일이 없거나 링크입니다. ZIP 전체를 새 폴더에 풀어 주세요. {path}")
+        if not path.stat().st_size:
+            raise ValueError(f"파일이 비어 있습니다. {path}")
+    try:
+        json.loads((source / "sample.json").read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise ValueError("가상 지원사업 예시 sample.json을 확인하세요.") from error
+    if not files[0].read_text(encoding="utf-8").startswith("---\nname: loopforme\n"):
+        raise ValueError("skills/loopforme/SKILL.md의 이름을 확인하세요.")
+    return files
 
 
 def install(client, root=ROOT):
+    checked_files(root)
     entry = root / CLIENTS[client] / "skills" / "loopforme" / "SKILL.md"
     source = root / "skills" / "loopforme" / "SKILL.md"
-    if not entry.is_file() or not source.is_file() or not source.with_name("intake.py").is_file():
-        raise ValueError("실습 파일이 빠져 있습니다. 저장소를 새 폴더에 복제해 주세요.")
+    if not entry.is_file() or entry.is_symlink():
+        raise ValueError(f"프로젝트 진입 파일을 확인하세요. {entry}")
     pointer = "../../../skills/loopforme/SKILL.md"
-    if (pointer not in entry.read_text(encoding="utf-8")
+    content = entry.read_text(encoding="utf-8")
+    if (not content.startswith("---\nname: loopforme\n") or pointer not in content
             or (entry.parent / pointer).resolve() != source.resolve()):
         raise ValueError(f"기존 파일을 보존했습니다. 공통 코치 경로를 확인하세요. {entry}")
-    return "이미 저장소에 포함되어 있습니다. 이 폴더에서 " + (
-        "Codex를 열고 $loopforme" if client == "codex" else "Claude Code를 열고 /loopforme"
-    ) + "를 입력하세요."
+    return (f"프로젝트에 이미 포함되어 있습니다. {root}\n"
+            f"이 폴더를 열고 새 대화에서 {COMMANDS[client]}를 입력하세요.\n"
+            "첫 화면에서 ‘① 지난 대화로 시작하기’를 확인하세요.")
 
 
 def install_user(client, root=ROOT):
@@ -31,11 +55,7 @@ def install_user(client, root=ROOT):
     home = Path(os.environ.get(config) or Path.home() / default).expanduser()
     if not home.is_absolute():
         raise ValueError(f"{config}에는 절대 경로를 지정하세요.")
-    source = root / "skills" / "loopforme"
-    files = [source / "SKILL.md", source / "FIELD.md", source / "PROTOCOL.md", *(source / f"{name}.py" for name in MODULES)]
-    if (source.is_symlink() or not all(f.is_file() and not f.is_symlink() for f in files)
-            or not files[0].read_text(encoding="utf-8").startswith("---\nname: loopforme\n")):
-        raise ValueError("skills/loopforme의 원본 파일을 확인하세요.")
+    files = checked_files(root)
     target = home / "skills" / "loopforme"
     target.parent.mkdir(parents=True, exist_ok=True)
     lock = home / ".loopforme-install-lock"
@@ -77,8 +97,8 @@ def install_user(client, root=ROOT):
                 raise
         status = "같은 버전이 이미 설치되어 있습니다." if current else "사용자 설치 완료."
         backups = "".join(f"\n백업: {saved} (기존 위치: {old})" for old, saved in moved)
-        command = "$loopforme" if client == "codex" else "/loopforme"
-        return f"{status} {target}{backups}\n새 대화에서 {command}를 입력하세요."
+        return (f"{status} {target}{backups}\n새 대화에서 {COMMANDS[client]}를 입력하세요.\n"
+                "첫 화면에서 ‘① 지난 대화로 시작하기’를 확인하세요. 이전 화면이 나오면 도구를 다시 여세요.")
     finally:
         lock.rmdir()
 

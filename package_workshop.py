@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile, ZipInfo
 
-from install import CLIENTS, MODULES
+from install import CLIENTS, FILES
 
 ROOT = Path(__file__).resolve().parent
 ARCHIVE = ROOT / "dist" / "Loopforme.zip"
@@ -13,12 +13,11 @@ ARCHIVE = ROOT / "dist" / "Loopforme.zip"
 def source_files():
     """Archive path -> repository path. Never collect files from the working tree by glob."""
     paths = {"README.md": "docs/quickstart.md", "install.py": "install.py"}
-    for name in ("공유-한장.html", "공유-한장.md", "종이-기록지.pdf"):
-        paths[name] = f"docs/{name}"
+    paths["시작.html"] = "docs/start-local.html"
     for directory in CLIENTS.values():
         key = f"{directory}/skills/loopforme/SKILL.md"
         paths[key] = key
-    for name in ("SKILL.md", "FIELD.md", "PROTOCOL.md", *(f"{m}.py" for m in MODULES)):
+    for name in FILES:
         key = f"skills/loopforme/{name}"
         paths[key] = key
     result = {}
