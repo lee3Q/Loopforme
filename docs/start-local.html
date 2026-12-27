@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Loopforme · 강의용 ZIP · OOO Seed 1기</title>
+<title>Loopforme · 실습 시작 · OOO Seed 1기</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fbfcf9;color:#182d27;font:17px/1.55 system-ui,-apple-system,"Malgun Gothic",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
@@ -76,7 +76,7 @@ button,select{max-width:100%}
 <h1>내 업무로 루프 만들기</h1>
 <p>끝내고 싶은 업무 한 건이나 고치고 싶은 스킬을 가져오세요. 같은 자료로 만든 결과를 비교하고 어느 쪽을 쓸지 골라 보세요. 그 이유로 검사 기준을 만들고, 무엇으로 평가하고 어떻게 고칠지 함께 결정합니다.</p>
 <h2>프로젝트에서 시작하기</h2>
-<p>skills와 install.py가 보이는 폴더를 열고 평소 쓰는 도구의 대화창에 입력하세요.</p>
+<p>Codex 또는 Claude Code에 “https://github.com/lee3Q/Loopforme 의 main에서 Loopforme 스킬을 설치하거나 업데이트해 줘.”라고 요청한 뒤 새 대화에서 아래 명령을 입력하세요.</p>
 <div class="command"><b>Codex</b><div class="copy"><code id="codex">$loopforme</code><button type="button" data-copy="codex">명령 복사</button></div></div>
 <div class="command"><b>Claude Code</b><div class="copy"><code id="claude">/loopforme</code><button type="button" data-copy="claude">명령 복사</button></div></div>
 <details><summary>명령이 보이지 않거나 같은 이름이 여럿이면</summary>
@@ -88,7 +88,7 @@ button,select{max-width:100%}
 <h2>개인 설치</h2>
 <details id="terminal"><summary>다른 폴더에서도 쓰도록 개인 설치하거나 업데이트하기</summary>
 <p>다른 폴더에서도 쓸 때만 설치하세요. 기존 설치가 다르거나 같은 명령이 겹치면 설치기가 기존 폴더를 백업하고 경로를 보여 줘요. 같은 버전은 그대로 둬요.</p>
-<p>압축을 푼 <b>Loopforme</b> 폴더 안에서 터미널을 열고, 사용하는 도구의 명령 한 줄만 실행하세요. Python 3.9 이상이 필요해요.</p>
+<p>공개 저장소에서 받은 <b>Loopforme</b> 폴더 안에서 터미널을 열고, 사용하는 도구의 명령 한 줄만 실행하세요. Python 3.9 이상이 필요해요.</p>
 <p>Codex는 <code>CODEX_HOME</code>(기본 <code>~/.codex</code>), Claude Code는 <code>CLAUDE_CONFIG_DIR</code>(기본 <code>~/.claude</code>) 아래 <code>skills/loopforme</code>를 써요.</p>
 <label for="os">실행 환경　</label><select id="os"><option value="python3">macOS · Linux</option><option value="py -3">Windows</option></select>
 <div class="copy"><code id="install-codex">python3 -B install.py codex --user</code><button type="button" data-copy="install-codex" aria-label="Codex 개인 설치 복사">복사</button></div>

@@ -2,11 +2,11 @@
 
 끝내고 싶은 업무 한 건이나, 여러 번 같은 실수를 한 업무 스킬을 가져오세요. Loopforme가 평소 방식의 결과를 먼저 만들고, 여러분과 “언제 이 결과를 쓸 수 있는가?”를 정합니다. 그 기준으로 평가하고 고쳐서 다시 실행하는 **업무 패키지와 설계 이유를 적은 ADR 한 장**이 남습니다.
 
-**[참가자 ZIP 받기](https://raw.githubusercontent.com/lee3Q/Loopforme/main/dist/Loopforme.zip)** · [참가자 안내](docs/quickstart.md) · [진행자 안내](docs/facilitator.md)
+[참가자 안내](docs/quickstart.md) · [진행자 안내](docs/facilitator.md)
 
 ## 시작
 
-ZIP을 풀거나 저장소를 복제한 뒤 `skills`와 `install.py`가 보이는 폴더를 Codex 또는 Claude Code로 여세요. Codex는 `$loopforme`, Claude Code는 `/loopforme`로 부릅니다. 같은 대화에서 다음처럼 덧붙이면 됩니다.
+사용하는 도구에 **“https://github.com/lee3Q/Loopforme 의 main에서 Loopforme 스킬을 설치하거나 업데이트해 줘.”**라고 요청하세요. 새 대화를 여세요. Codex는 `$loopforme`, Claude Code는 `/loopforme`로 부릅니다. 같은 대화에서 다음처럼 덧붙이면 됩니다.
 
 > 회의 메모에서 기한이 정해지지 않은 할 일이 자꾸 빠져. 내 업무로 루프를 만들어 보자.
 
@@ -25,11 +25,13 @@ ZIP을 풀거나 저장소를 복제한 뒤 `skills`와 `install.py`가 보이�
 
 ## 실습에서 직접 정할 세 가지
 
-같은 원문으로 만든 결과 둘을 보면 어느 쪽을 실제로 보내시겠어요? 그 이유로 체크리스트를 만들고, 표로는 만점인데 업무에서는 반려할 만한 결과를 같이 찾아봅니다. 그다음 숫자·ID처럼 코드로 대조할 항목과 문맥을 읽어 판단할 항목을 고릅니다. 마지막으로 실패한 부분을 이번 출력에서 고칠지, 다음 실행의 지시나 규칙을 바꿀지 정합니다. 참가자가 사용·반려를 정한 결과를 고정해 실제 그레이더로 다시 채점합니다. [체크리스트 진행 예시](skills/loopforme/references/checklist.md)
+최근 AI가 만든 결과에서 직접 고친 곳이 있나요? 실제 수정 전후를 함께 봅니다. 그 이유로 체크리스트를 만들고, 표로는 만점인데 업무에서는 반려할 만한 결과를 같이 찾아봅니다. 그다음 숫자·ID처럼 코드로 대조할 항목과 문맥을 읽어 판단할 항목을 고릅니다. 마지막으로 실패한 부분을 이번 출력에서 고칠지, 다음 실행의 지시나 규칙을 바꿀지 정합니다. 참가자가 사용·반려를 정한 결과를 고정해 실제 그레이더로 다시 채점합니다. [체크리스트 진행 예시](skills/loopforme/references/checklist.md)
 
 ## 한 바퀴가 도는 방식
 
-Run이 일을 하고 Trace가 입력·후보·출력을 기록합니다. 참가자와 만든 필수 체크리스트에서 코드로 확인할 수 있는 칸은 바로 채웁니다. Gate가 이 기록만으로 결정할 수 있으면 추가 채점 없이 넘어갑니다. 뜻이나 어조를 읽어야 하는 칸은 Judge가 근거와 함께 채웁니다. Gate가 계속을 선택하면 Edit가 실패 근거를 사용해 다음 후보를 만들고 다시 Run합니다.
+문제 해결 루프에서는 Run이 일을 하고 Trace가 입력·후보·출력을 기록합니다. 참가자와 만든 필수 체크리스트에서 코드로 확인할 수 있는 칸은 바로 채웁니다. Gate가 이 기록만으로 결정할 수 있으면 추가 채점 없이 넘어갑니다. 뜻이나 어조를 읽어야 하는 칸은 Judge가 근거와 함께 채웁니다. Gate가 계속을 선택하면 Edit가 실패 근거를 사용해 다음 후보를 만들고 다시 Run합니다.
+
+자기 개선 루프에서는 Edit에서 스킬 후보를 만들고, 기존 버전과 수정 후보의 첫 결과를 같은 입력과 기준으로 비교합니다. 이 Gate는 다음 업무에서 쓸 버전의 채택·기각을 결정합니다. 비교와 결정은 업무 폴더의 ADR에 남깁니다.
 
 문제 해결 루프는 현재 결과가 필수 기준을 충족하면 완료합니다. 스킬 개선 루프는 수정한 지시나 함수를 다른 입력에서도 시험하고 채택 여부를 정합니다. 횟수 상한, 진동, 정체, 점수 하락에 의한 중단은 업무에 맞게 고릅니다.
 
@@ -43,4 +45,4 @@ python3 -B skills/loopforme/assets/loop/loop.py start
 
 코드형은 Python으로 끝까지 돕니다. [혼합형 예시](skills/loopforme/references/session_task.py)는 실행기가 요청한 생성·의미 판정·수정을 현재 Codex 또는 Claude Code 대화가 수행합니다. 만든 업무 폴더를 나중에 열어 “RUN.md대로 이 입력으로 다시 돌려줘”라고 하면 됩니다.
 
-[공통 스킬](skills/loopforme/SKILL.md) · [추가 개선 실습](skills/loopforme/references/improve.md) · [검증과 패키징](docs/verification.md)
+[공통 스킬](skills/loopforme/SKILL.md) · [추가 개선 실습](skills/loopforme/references/improve.md) · [설치와 실행 검증](docs/verification.md)

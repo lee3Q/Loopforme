@@ -33,7 +33,7 @@ def checked_files(root):
     files = [source / name for name in FILES]
     for name, path in zip(FILES, files):
         if not path.is_file() or path.is_symlink() or path.resolve() != expected / name:
-            raise ValueError(f"원본 파일이 없거나 링크입니다. ZIP 전체를 새 폴더에 풀어 주세요. {path}")
+            raise ValueError(f"원본 파일이 없거나 링크입니다. 공개 저장소 main에서 누락된 파일을 다시 받아 주세요. {path}")
         if not path.stat().st_size:
             raise ValueError(f"파일이 비어 있습니다. {path}")
     try:
