@@ -1,6 +1,6 @@
 ---
 name: loopforme
-description: Loopforme로 내 업무의 루프를 설계·실행·재개하거나 기존 업무 스킬과 그레이더를 개선하는 한국어 실습.
+description: 루프 엔지니어링 강의에서 사용하는 한국어 실습용 스킬. Loopforme로 내 업무의 루프를 설계·실행·재개하거나 기존 업무 스킬과 그레이더를 개선한다.
 ---
 
 # Loopforme
